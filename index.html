@@ -278,7 +278,7 @@ body.plein{overflow:hidden}body.plein .scene{position:fixed;inset:0;z-index:40;w
    super(small,...a);if(ref){const self=this;Object.defineProperty(this,'needsUpdate',{configurable:true,set(v){if(v===true){const src=ref.deref();if(src&&self.image===small){try{shrink(src,small);}catch(e){}}self.version++;}}});}}}
  THREE.CanvasTexture=CT;})();</script>
 <script>
-var GAME_VER=174;
+var GAME_VER=176;
 (()=>{
 const $=id=>document.getElementById(id);
 const sceneEl=$('scene');
@@ -1410,7 +1410,7 @@ const PARK={pond:{x:6,z:6,r:6}};
 {const red=M('#c8202a',{r:.5}),dark=M('#2e3a36',{m:.5,r:.5}),grn=M('#3e6a4a',{r:.6}),steel=M('#9aa3aa',{m:.7,r:.3});
  const hyd=(x,z)=>{cy(TR,red,.13,.15,.55,x,0,z,10);cy(TR,red,.16,.16,.08,x,.55,z,10);sp(TR,red,.12,x,.68,z,1);};
  [[-38,-40],[22,-38.2],[38.2,22],[-22,38.2],[38.2,-62],[-62,38.2],[-38.2,62],[62,-38.2],[-24,-46]].forEach(([x,z])=>hyd(x,z));
- const bin=(x,z)=>{cy(TR,grn,.25,.22,.9,x,0,z,12);cy(TR,M('#2a3a2a'),.27,.27,.06,x,.9,z,12);};
+ const bin=(x,z)=>{(window.BINP=window.BINP||[]).push([x,z]);cy(TR,grn,.25,.22,.9,x,0,z,12);cy(TR,M('#2a3a2a'),.27,.27,.06,x,.9,z,12);};
  [[-14.5,-38],[6,-38],[38,-6],[-38,8],[-4,38],[24.8,-6],[-23.5,10]].forEach(([x,z])=>bin(x,z));
  const sbench=(x,z,ry)=>{const g=grp(TR,x,0,z,ry);const w=M('#8a5b33',{r:.8});for(let i=0;i<3;i++)bx(g,w,1.6,.05,.12,0,.45,-.15+i*.14);bx(g,w,1.6,.3,.05,0,.6,-.28);for(const sd of[-1,1])bx(g,dark,.06,.45,.45,sd*.7,0,-.05);};
  sbench(-19,-38.6,PI);sbench(1,-38.6,PI);sbench(40.2,-12,-PI/2);sbench(-2,41.5,0);
@@ -4613,7 +4613,7 @@ function traiteur(){flags.traiteur=true;const d=pick(GIG_DST);const pay=Math.rou
  const steel=M('#9aa3aa',{m:.7,r:.3}),dark=M('#2e3a36',{m:.5,r:.5}),red=M('#c8202a',{r:.5}),grn=M('#3e6a4a',{r:.6});
  const HYD=[[-38,-40],[22,-38.2],[38.2,22],[-22,38.2],[38.2,-62],[-62,38.2],[-38.2,62],[62,-38.2],[-24,-46]];
  const hyd=(x,z)=>{cy(SF,red,.13,.15,.55,x,0,z,10);cy(SF,red,.16,.16,.08,x,.55,z,10);sp(SF,red,.12,x,.68,z,1);for(const sd of[-1,1]){const n2=cy(SF,M('#e8e2d0'),.05,.05,.12,x+sd*.14,.4,z,6);n2.rotation.z=PI/2;} HYD.push([x,z]);propReg(x,z,.2);};
- const bin=(x,z)=>{propReg(x,z,.27);cy(SF,grn,.25,.22,.9,x,0,z,12);cy(SF,M('#2a3a2a'),.27,.27,.06,x,.9,z,12);};
+ const bin=(x,z)=>{(window.BINP=window.BINP||[]).push([x,z]);propReg(x,z,.27);cy(SF,grn,.25,.22,.9,x,0,z,12);cy(SF,M('#2a3a2a'),.27,.27,.06,x,.9,z,12);};
  const bench=(x,z,ry)=>{benchReg(x,z,ry);const g=grp(SF,x,0,z,ry);const w=M('#8a5b33',{r:.8});for(let i=0;i<3;i++)bx(g,w,1.6,.05,.12,0,.45,-.15+i*.14);bx(g,w,1.6,.3,.05,0,.6,-.28);for(const sd of[-1,1])bx(g,dark,.06,.45,.45,sd*.7,0,-.05);};
  // poteaux électriques en bois + fils (côté opposé aux lampadaires)
  const wood=M('#6b5440',{r:1}),cer=M('#d8dcdf',{r:.3});const POLES=[],WS=[];
@@ -5581,9 +5581,9 @@ function computeMode(dt){const p=Mc.world(new V3());const car=Mc.inCar||Mc.inBus
   const close=(CAMV_MODE==='suivi'||CAMV_MODE==='face')&&!town&&I&&I.closeG;for(const k in INT){const J=INT[k];if(J.closeG)J.closeG.visible=close&&J===I;}
   if(close){fov+=intCam(I,p,pos,look,dt)||0;}
   else if(!town&&I&&!I.outdoor&&CAMV_MODE==='suivi'){const o=I.origin;pos.x=clamp(pos.x,o.x-I.w/2+.35,o.x+I.w/2-.35);pos.z=clamp(pos.z,o.z-I.d/2+.35,o.z+I.d/2-.35);}
-  if(CT&&Mc.area==='town'&&CAMV_MODE==='suivi'&&!car&&!(CTSTEER()&&JOY.on&&JOY.m>.12)){const D0=5.2,H0=2.4,lk=look.clone();const VBt=vehBoxes(false).filter(b=>Math.hypot(b.x-p.x,b.z-p.z)<14);const DRS=Object.values(BLD).filter(b=>b.open>.05&&Math.hypot(b.door.x-p.x,b.door.z-p.z)<9).map(b=>b.door);const free=yw=>{const cp=new V3(p.x-Math.sin(yw)*D0,p.y+H0,p.z-Math.cos(yw)*D0);const v=new V3();for(let i=2;i<=20;i++){v.lerpVectors(lk,cp,i/20);if(inBox(v)||(Math.hypot(v.x-p.x,v.z-p.z)>.7&&v.y<2.4&&DRS.some(d=>Math.hypot(v.x-d.x,v.z-d.z)<1.25))||(Math.hypot(v.x-p.x,v.z-p.z)>1.8&&(occDyn(v.x,v.y,v.z)||(v.y<1.7&&(VBt.some(b=>vbInBox(b,v.x,v.z,.3))||autoHit(v.x,v.z,.1))))))return(i-1.6)/20;}return 1;};
+  if(CT&&Mc.area==='town'&&CAMV_MODE==='suivi'&&!car&&!(CTSTEER()&&JOY.on&&JOY.m>.12)){const D0=5.2,H0=2.4,lk=look.clone();const VBt=vehBoxes(false).filter(b=>Math.hypot(b.x-p.x,b.z-p.z)<14);const DRS=Object.values(BLD).filter(b=>b.open>.05&&Math.hypot(b.door.x-p.x,b.door.z-p.z)<9).map(b=>b.door);const free=yw=>{const cp=new V3(p.x-Math.sin(yw)*D0,p.y+H0,p.z-Math.cos(yw)*D0);const v=new V3();for(let i=2;i<=20;i++){v.lerpVectors(lk,cp,i/20);if(inBox(v)||(Math.hypot(v.x-p.x,v.z-p.z)>.7&&v.y<2.4&&DRS.some(d=>Math.hypot(v.x-d.x,v.z-d.z)<1.25))||(Math.hypot(v.x-p.x,v.z-p.z)>1.8&&(occDyn(v.x,v.y,v.z)||(v.y<1.7&&VBt.some(b=>vbInBox(b,v.x,v.z,.3)))||occGridH(v.x,v.z,.1,v.y))))return(i-1.6)/20;}return 1;};
     const fc=free(camSY);if(fc<.8){let best=camSY,bf=fc;for(const da of[.45,-.45,.9,-.9,1.5,-1.5,2.2,-2.2,PI]){const f2=free(camSY+da);if(f2>bf+.08){bf=f2;best=camSY+da;}}if(best!==camSY){camSY+=(best-camSY)*(CAMFIX?1:1-Math.exp(-dt*3));TCAMHOLD=true;}}CAMFIX=false;}
-  if(CT&&Mc.area==='town'&&CAMV_MODE!=='ciel'){const v=new V3();const VB=vehBoxes(Mc.inCar).filter(b=>Math.hypot(b.x-p.x,b.z-p.z)<16);const TRN=TREEP.filter(t=>Math.hypot(t[0]-p.x,t[1]-p.z)<14);const treeAt=q=>{for(const t of TRN){const s2=t[2];if(q.y<2.3*s2||q.y>6.6*s2)continue;const dx=q.x-t[0],dz=q.z-t[1];if(dx*dx+dz*dz<(2.1*s2)*(2.1*s2))return true;}return false;};const blk=q=>inBox(q)||(Math.hypot(q.x-p.x,q.z-p.z)>1.8&&(treeAt(q)||(q.y>1.6&&occAt(q.x,q.y,q.z))))||(Math.hypot(q.x-p.x,q.z-p.z)>1.8&&occDyn(q.x,q.y,q.z))||(q.y<1.6&&Math.hypot(q.x-p.x,q.z-p.z)>.9&&(VB.some(b=>vbInBox(b,q.x,q.z,.25))||(q.y<1.9&&autoHit(q.x,q.z,.12))));const segFree=(a2,b2)=>{for(let i=2;i<=24;i++){v.lerpVectors(a2,b2,i/24);if(blk(v))return false;}return true;};
+  if(CT&&Mc.area==='town'&&CAMV_MODE!=='ciel'){const v=new V3();const VB=vehBoxes(Mc.inCar).filter(b=>Math.hypot(b.x-p.x,b.z-p.z)<16);const TRN=TREEP.filter(t=>Math.hypot(t[0]-p.x,t[1]-p.z)<14);const treeAt=q=>{for(const t of TRN){const s2=t[2];if(q.y<2.3*s2||q.y>6.6*s2)continue;const dx=q.x-t[0],dz=q.z-t[1];if(dx*dx+dz*dz<(2.1*s2)*(2.1*s2))return true;}return false;};const blk=q=>inBox(q)||(Math.hypot(q.x-p.x,q.z-p.z)>1.8&&(treeAt(q)||(q.y>1.6&&occAt(q.x,q.y,q.z))))||(Math.hypot(q.x-p.x,q.z-p.z)>1.8&&occDyn(q.x,q.y,q.z))||(q.y<1.6&&Math.hypot(q.x-p.x,q.z-p.z)>.9&&(VB.some(b=>vbInBox(b,q.x,q.z,.25))||occGridH(q.x,q.z,.12,q.y)));const segFree=(a2,b2)=>{for(let i=2;i<=24;i++){v.lerpVectors(a2,b2,i/24);if(blk(v))return false;}return true;};
     if(!segFree(look,pos)){const lo=pos.clone();lo.y=Math.min(pos.y,look.y+.3);const lk2=look.clone();lk2.y=Math.min(look.y,p.y+1.0);if(segFree(lk2,lo)){pos.copy(lo);look.copy(lk2);}}
     for(let i=2;i<=24;i++){v.lerpVectors(look,pos,i/24);if(blk(v)){const np=new V3().lerpVectors(look,pos,Math.max(.12,(i-1.6)/24));const hd=Math.hypot(np.x-look.x,np.z-look.z);if(hd<2.4)np.y=Math.max(np.y,look.y+(2.4-hd)*1.3+.3);look.copy(p).add(new V3(0,1.05,0));pos.copy(np);D_.snap=true;break;}}}
   if(Mc.area==='town')clearCam(look,pos);else if(I&&I.camB&&!close)clearTk(I,look,pos);
@@ -9873,7 +9873,7 @@ document.addEventListener('click',e=>{if(!ctrlOn())return;const t=e.target.close
 /* réglages : choix du mode */
 $('cBody').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="bgm"]');if(!b)return;LIFE.bgm=LIFE.bgm===false;toast(LIFE.bgm!==false?'🎵 Musique d\'ambiance activée':'🔇 Musique d\'ambiance coupée',true);try{updateMusicState();cellRender();}catch(er){}});
 $('cBody').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="ctrlmode"]');if(!t)return;LIFE.autoMode=!LIFE.autoMode;if(!LIFE.autoMode){Mc.q=[{t:'manual'}];CTRL.busy=false;}else{if(Mc.q[0]&&Mc.q[0].t==='manual')Mc.q=[];if(Mc.inCar)carOut();}toast(LIFE.autoMode?'🎬 Mode spectateur : Marcel vit sa vie tout seul':'🕹️ Mode contrôle : joystick et menu d\'actions',true);try{cellRender();}catch(er){}});
-{const _cr=cellRender;cellRender=function(){_cr();try{if(CELL.app==='reglages'){const B=$('cBody');const d=document.createElement('div');d.innerHTML=`<div class="ch2">🕹️ Contrôle</div><div class="cset"><button type="button" data-a="ctrlmode" class="${ctrlOn()?'on':''}">🕹️ Joystick (je contrôle Marcel)</button><button type="button" data-a="ctrlmode" class="${ctrlOn()?'':'on'}">🎬 Spectateur</button></div><div class="cmut">Glisse le doigt n'importe où sur la scène pour faire marcher Marcel (ou conduire). Touche Marcel pour voir ce qu'il peut faire.</div><div class="ch2">🎵 Musique d'ambiance</div><div class="cset"><button type="button" data-a="bgm" class="${LIFE.bgm!==false?'on':''}">🎵 Oui</button><button type="button" data-a="bgm" class="${LIFE.bgm===false?'on':''}">🔇 Non</button></div><div class="cmut">Une petite musique douce selon le lieu (active le son avec le bouton 🔈 en haut).</div>`;B.prepend(d);}}catch(e){}};}
+{const _cr=cellRender;cellRender=function(){_cr();try{if(CELL.app==='reglages'){const B=$('cBody');const d=document.createElement('div');d.innerHTML=`<div class="ch2">🕹️ Contrôle</div><div class="cset"><button type="button" data-a="ctrlmode" class="${ctrlOn()?'on':''}">🕹️ Joystick (je contrôle Marcel)</button><button type="button" data-a="ctrlmode" class="${ctrlOn()?'':'on'}">🎬 Spectateur</button></div><div class="cmut">Glisse le doigt n'importe où sur la scène pour faire marcher Marcel (ou conduire). À l'ordinateur : flèches (ou WASD / ZQSD), Maj pour courir. Touche Marcel pour voir ce qu'il peut faire.</div><div class="ch2">🎵 Musique d'ambiance</div><div class="cset"><button type="button" data-a="bgm" class="${LIFE.bgm!==false?'on':''}">🎵 Oui</button><button type="button" data-a="bgm" class="${LIFE.bgm===false?'on':''}">🔇 Non</button></div><div class="cmut">Une petite musique douce selon le lieu (active le son avec le bouton 🔈 en haut).</div>`;B.prepend(d);}}catch(e){}};}
 /* v162 : interactions un peu partout (gens, voisins, bancs, arbres, maison, auto, soi-même) */
 const JOKES=[["Pourquoi les plongeurs plongent toujours vers l'arrière? Sinon ils tombent dans le bateau!","Hahaha! Elle est bonne, celle-là!"],["Sais-tu pourquoi le livre de maths est triste? Il a trop de problèmes.","Pfff… hahaha!"],["Qu'est-ce qui est jaune et qui attend? Jonathan!","Hein? … Hahaha, je l'avais pas vue venir!"],["Comment on appelle un chien qui fait de la magie? Un labracadabrador!","Ayoye! Hahaha!"],["Pourquoi les poissons détestent l'ordinateur? À cause du Net!","Hahaha, pas pire!"],["Que dit un oignon quand il se cogne? Aïe!","…Celle-là, je vais la raconter à ma blonde. Haha!"]];
 const THINK=['Qu\'est-ce que je vais faire de ma fin de semaine…','Faudrait bien que j\'appelle ma mère.','Je me demande si je devrais me mettre au yoga.','Pas pire, ma vie, dans le fond.','Hmm… j\'ai-tu barré la porte?','Un jour, j\'vais aller au Japon. Ah, attends…'];
@@ -9988,7 +9988,7 @@ function obbHit(a,b){if(Math.hypot(a.x-b.x,a.z-b.z)>a.hl+a.hw+b.hl+b.hw)return f
   return false;};}
 /* v168 : collisions auto — on « rastérise » la géométrie solide de la ville (fontaine, haies, clôtures, kiosques, abribus, statues, arbres…) dans une grille de 25 cm */
 var AUTOC=null,WATERS=[];const OCCN=1920,OCCS=.25,OCCO=240;
-function autoCols(){if(AUTOC)return AUTOC;const G={},L=[];const OG=new Uint8Array(OCCN*OCCN);AUTOC={G,L,OG};try{const g=town;g.updateMatrixWorld(true);const tg=new Set(cars.map(c=>c.g));const doors=Object.values(BLD).map(d=>d.door);
+function autoCols(){if(AUTOC)return AUTOC;const G={},L=[];const OG=new Uint8Array(OCCN*OCCN),OGH=new Uint8Array(OCCN*OCCN);AUTOC={G,L,OG,OGH};try{const g=town;g.updateMatrixWorld(true);const tg=new Set(cars.map(c=>c.g));const doors=Object.values(BLD).map(d=>d.door);
   const nodoor=new Uint8Array(OCCN*OCCN);for(const d of doors){const R=2.3;for(let x=d.x-R;x<=d.x+R;x+=OCCS)for(let z=d.z-R;z<=d.z+R;z+=OCCS){if(Math.hypot(x-d.x,z-d.z)>R)continue;const ix=Math.floor((x+OCCO)/OCCS),iz=Math.floor((z+OCCO)/OCCS);if(ix>=0&&iz>=0&&ix<OCCN&&iz<OCCN)nodoor[ix*OCCN+iz]=1;}}
   const a=new V3(),b=new V3(),c=new V3();const Y0=.55,Y1=1.7;
   g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible)return;for(let q=o;q&&q!==g;q=q.parent){if(q.visible===false||(q.userData&&(q.userData.chr||q.userData.car))||tg.has(q)||q===MCAR.g||(typeof ARROW!=='undefined'&&q===ARROW))return;}
@@ -10000,7 +10000,7 @@ function autoCols(){if(AUTOC)return AUTOC;const G={},L=[];const OG=new Uint8Arra
       const x0=Math.floor((Math.min(a.x,b.x,c.x)+OCCO)/OCCS),x1=Math.floor((Math.max(a.x,b.x,c.x)+OCCO)/OCCS),z0=Math.floor((Math.min(a.z,b.z,c.z)+OCCO)/OCCS),z1=Math.floor((Math.max(a.z,b.z,c.z)+OCCO)/OCCS);
       if(x1-x0>40||z1-z0>40){ /* grand triangle (sol en pente, toit) : on ne marque que s'il est presque vertical */ if(y1-y0<1)continue;}
       if((x1-x0)*(z1-z0)>64&&(y1-y0)<.4)continue;
-      for(let ix=Math.max(0,x0);ix<=Math.min(OCCN-1,x1);ix++)for(let iz=Math.max(0,z0);iz<=Math.min(OCCN-1,z1);iz++){const k=ix*OCCN+iz;if(!nodoor[k])OG[k]=1;}}});
+      const hh=Math.min(255,Math.round(y1*20));for(let ix=Math.max(0,x0);ix<=Math.min(OCCN-1,x1);ix++)for(let iz=Math.max(0,z0);iz<=Math.min(OCCN-1,z1);iz++){const k=ix*OCCN+iz;if(!nodoor[k]){OG[k]=1;if(hh>OGH[k])OGH[k]=hh;}}}});
   for(const q of AABB){const x0=Math.floor((q.x0+OCCO)/OCCS),x1=Math.floor((q.x1+OCCO)/OCCS),z0=Math.floor((q.z0+OCCO)/OCCS),z1=Math.floor((q.z1+OCCO)/OCCS);for(let ix=Math.max(0,x0);ix<=Math.min(OCCN-1,x1);ix++)for(let iz=Math.max(0,z0);iz<=Math.min(OCCN-1,z1);iz++)OG[ix*OCCN+iz]=0;}
   for(const t of TREEP)L.push({x:t[0],z:t[1],r:.3*t[2],e:1});
   {const ices=[];g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='CircleGeometry'&&o.material&&o.material.color&&['a8d4ff','cde2ef'].includes(o.material.color.getHexString()))ices.push(o);});
@@ -10012,6 +10012,7 @@ function autoCols(){if(AUTOC)return AUTOC;const G={},L=[];const OG=new Uint8Arra
 setTimeout(()=>{try{autoCols();}catch(e){}},2500);
 function occGrid(x,z,r){const A=autoCols(),OG=A.OG;const x0=Math.floor((x-r+OCCO)/OCCS),x1=Math.floor((x+r+OCCO)/OCCS),z0=Math.floor((z-r+OCCO)/OCCS),z1=Math.floor((z+r+OCCO)/OCCS);
   for(let ix=Math.max(0,x0);ix<=Math.min(OCCN-1,x1);ix++)for(let iz=Math.max(0,z0);iz<=Math.min(OCCN-1,z1);iz++){if(!OG[ix*OCCN+iz])continue;if(r>.15){const cx=ix*OCCS-OCCO+OCCS/2,cz=iz*OCCS-OCCO+OCCS/2;if(Math.hypot(cx-x,cz-z)>r+OCCS*.6)continue;}return true;}return false;}
+function occGridH(x,z,r,y){const A=autoCols(),OG=A.OG,OGH=A.OGH;const hy=y*20;const x0=Math.floor((x-r+OCCO)/OCCS),x1=Math.floor((x+r+OCCO)/OCCS),z0=Math.floor((z-r+OCCO)/OCCS),z1=Math.floor((z+r+OCCO)/OCCS);for(let ix=Math.max(0,x0);ix<=Math.min(OCCN-1,x1);ix++)for(let iz=Math.max(0,z0);iz<=Math.min(OCCN-1,z1);iz++){const k=ix*OCCN+iz;if(OG[k]&&OGH[k]>hy)return true;}return false;}
 function autoHit(x,z,r){const A=autoCols();if(occGrid(x,z,Math.max(0,r-.08)))return true;const B=A.G[Math.floor(x/8)+','+Math.floor(z/8)];if(!B)return false;for(const p of B){if(p.off&&p.off())continue;const dx=x-p.x,dz=z-p.z;if(p.ell){const ex=dx/(p.hx+r),ez=dz/(p.hz+r);if(ex*ex+ez*ez<1)return true;continue;}if(p.hx==null){if(dx*dx+dz*dz<(p.r+r)*(p.r+r))return true;}else if(Math.abs(dx)<p.hx+r&&Math.abs(dz)<p.hz+r)return true;}return false;}
 {const _cb2=ctrlBlocked;ctrlBlocked=function(area,x,z,r){if(_cb2(area,x,z,r))return true;if(area==='town'&&!(Mc.inCar&&r===0&&!CARAUTO())&&autoHit(x,z,r))return true;return false;};}
 function CARAUTO(){return true;}
@@ -10171,7 +10172,7 @@ function simsTick(){requestAnimationFrame(simsTick);plumbTick();try{if(CEV.fire)
   try{objSfx();}catch(e){}
   if(tReal-NPT>1){const dtm=gm-(NPREV&&NPREV.gm||gm);if(NPREV&&dtm>0){for(const[k]of NEEDS)NTREND[k]=(need[k]-NPREV[k])/dtm;}NPREV={gm};for(const[k]of NEEDS)NPREV[k]=need[k];NPT=tReal;}
   try{dcullTick();}catch(e){}
-  if(tReal-(simsTick.u||0)>.4){simsTick.u=tReal;try{buildTick();}catch(e){console.error(e);}for(const f of[visitTick,partyTick,initTick,petOutTick,window.__needFx,actCount,aspTick,cevTick]){try{f&&f();}catch(e){console.error(e);}}const b=$('moodB');if(b){const m=moodVal();b.querySelector('i').style.background=moodCol(m);b.classList.toggle('warn',NEEDS.some(([k])=>need[k]<22));b.title='Humeur : '+moodTxt(m);}needRender();qRender();qPump();}}
+  if(tReal-(simsTick.u||0)>.4){simsTick.u=tReal;try{buildTick();}catch(e){console.error(e);}for(const f of[visitTick,partyTick,initTick,petOutTick,window.__needFx,actCount,aspTick,()=>cevTick(),propTick,cashTick,streetTick]){try{f&&f();}catch(e){console.error(e);}}const b=$('moodB');if(b){const m=moodVal();b.querySelector('i').style.background=moodCol(m);b.classList.toggle('warn',NEEDS.some(([k])=>need[k]<22));b.title='Humeur : '+moodTxt(m);}needRender();qRender();qPump();}}
 requestAnimationFrame(simsTick);
 /* v172 : voisins — fiche, traits, nouvelles interactions, visites, party, initiatives (appels / toc toc) */
 const TRAITS=[['😄','Joyeux'],['🎨','Créatif'],['🏃','Sportif'],['📚','Intello'],['🍔','Gourmand'],['🎉','Fêtard'],['😌','Zen'],['🤓','Geek'],['🌿','Amoureux de la nature'],['💬','Bavard'],['🙈','Timide'],['💅','Coquet'],['🐶','Ami des animaux'],['🎵','Mélomane'],['😏','Farceur'],['❤️','Romantique']];
@@ -10358,6 +10359,93 @@ function cevTick(){fireTick();burgEndTick();leakTick();if(!ctrlOn()||trans||Mc.i
   const r=Math.random();if(r>.0015)return;
   const L=[];if(Mc.area==='home'&&h>=8&&h<21&&!LEAK&&cevFresh('leak2',5))L.push(leakStart);if(Mc.area==='home'&&h>=20&&h<22.5&&!RACC.on&&cevFresh('rac2',4))L.push(racStart);if(Mc.area==='home'&&h>=9&&h<19&&!LIFE.parcel&&cevFresh('colis',3))L.push(parcelStart);
   if(L.length)pick(L)();}
+
+/* v175 : les moments du mode automatique deviennent des propositions en mode joystick + événements de rue + poubelles + argent par terre */
+const PROP={t:0,last:-999};
+function propAsk(q,yes,sub,no){ctrlRun(choiceSteps(q,[{t:yes[0],sub:yes[1]||'',fn:()=>{const r=yes[2]();return Array.isArray(r)?r:[];}},{t:no||'Non merci',none:true}],{sub:sub||'Sans réponse, Marcel reste ici.',autoNone:true,noneP:1,label:'Réfléchit'}));}
+function propTick(){if(!ctrlOn()||trans||Mc.inCar||MG.on||CHOICE||PARTY||BUILD||CEV.fire||CEV.burg)return;if(CTRL.busy&&!(Mc.q[0]&&Mc.q[0].t==='manual'))return;if(tReal-PROP.t<1.5)return;PROP.t=tReal;
+  const h=hourOf(),day=dayN(),home=Mc.area==='home',free=!Mc.carry&&Mc.area!=='route'&&Julie.area==='none'&&Steve.area==='none'&&frFree();LIFE.prop=LIFE.prop||{};const P=LIFE.prop;const once=(k)=>{if(P[k]===day)return false;P[k]=day;return true;};
+  try{
+  /* rendez-vous importants (pas de limite de fréquence) */
+  if(fwDay()&&h>=21.2&&h<22.9&&!flags.fw&&Mc.area!=='route'){flags.fw=true;return propAsk('🎆 Les feux d\'artifice commencent bientôt au parc!',['🎆 Y aller',null,()=>fireworksOuting()]);}
+  if(isReveillon()&&h>=17&&h<21.5&&!flags.reveillon&&once('reveil')){return propAsk('🎄 C\'est le réveillon! Toute la famille t\'attend.',['🎄 Aller réveillonner','Souper, cadeaux et musique',()=>reveillon()]);}
+  if(!LIFE.tokyo&&LIFE.tokDep!=null&&day>=LIFE.tokDep&&h>=7&&h<11.5&&home&&free&&once('tokdep')){return propAsk('✈️ C\'est le jour du départ pour Tokyo!',['✈️ Partir à l\'aéroport',null,()=>tokyoTrip()],'Sans réponse, Marcel attend.','Reporter à demain');}
+  if(!LIFE.tokyo&&LIFE.tokDep==null&&day-(LIFE.tokRetD??(LIFE.tokN?(LIFE.tokOffD??-99)+7:-99))>=14&&h>=8&&h<21&&home&&!Mc.carry&&((tokCanBook()&&day>=(LIFE.tokAsk||0))||day-(LIFE.tokOffD??0)>=14)&&once('tokask'))return ctrlRun(tokyoChoice());
+  if(delivery&&gm>=delivery.at&&home&&Courier.area==='none'&&h>8&&h<21.5&&once('deliv'+Math.floor(delivery.at)))return propAsk('🚚 Ding dong! Le livreur est à la porte.',['🚪 Aller répondre',null,()=>deliveryEvent()],'Sans réponse, le livreur repassera.','Pas maintenant');
+  if(dayOf()===6&&!flags.maman&&h>=16.4&&h<18.5&&once('maman')){try{const I=SFX._i;if(SFX.on&&I)for(let i=0;i<4;i++)I.tone(i%2?1320:990,.12,'square',.03,i*.16);}catch(e){}return propAsk('📞 Maman appelle : « Tu viens souper ce soir, mon grand? »',['🍲 Aller souper chez maman','+Social, +Faim',()=>{flags.maman=true;return mamanSouper();}],null,'Pas ce soir, maman');}
+  if(isHW()&&h>=17.9&&h<20.7&&(flags.hw||0)<3&&gm>(flags.hwNext||0)&&KIDS.every(k=>k.area==='none')&&home){flags.hwNext=gm+rnd(30,55);knock();return propAsk('🎃 Toc toc! « Bonbons ou bêtises! »',['🍬 Ouvrir et donner des bonbons',null,()=>kidsEvent()],null,'Faire semblant de ne pas être là');}
+  if(home&&Mc.carry==='bag'&&once('carryb'))return propAsk('🛍️ Marcel a encore ses sacs d\'épicerie dans les mains.',['🧊 Ranger l\'épicerie',null,()=>putAway()],null,'Plus tard');
+  /* propositions ordinaires : au plus une aux 2 h de jeu */
+  if(gm-PROP.last<120)return;
+  const L=[];
+  if(!flags.supper&&h>=17&&h<18.2&&flags.social<2&&Julie.area==='none'&&free&&home&&P.julieS!==day)L.push(()=>{P.julieS=day;propAsk('💬 Julie texte : « On soupe ensemble ce soir? »',['🍝 Souper avec Julie','+Social',()=>{flags.supper=true;return julieSouper();}]);});
+  if(free&&(LIFE.snowD||0)>.25&&!flags.pelle&&h>=7.5&&h<18&&weather!=='tempete'&&P.pelle!==day)L.push(()=>{P.pelle=day;propAsk('❄️ L\'entrée est ensevelie sous la neige!',['🪣 Pelleter l\'entrée',null,()=>A.find(a=>a.id==='pelle').f()]);});
+  if(free&&MON()===11&&DATE().getDate()<=15&&LIFE.sapinY!==DATE().getFullYear()&&h>=10&&h<19&&P.sapin!==day)L.push(()=>{P.sapin=day;propAsk('🎄 C\'est le temps d\'aller chercher un sapin de Noël!',['🎄 Aller chercher un sapin',null,()=>A.find(a=>a.id==='sapin').f()]);});
+  if(free&&h>=8&&h<16&&garageDue()&&P.gar!==day)L.push(()=>{P.gar=day;propAsk('🔧 L\'auto est due pour son entretien au garage.',['🔧 Aller au garage',null,()=>garageVisit()]);});
+  if(free&&h>=9&&h<15&&day-(LIFE.medD??-25)>=30&&P.med!==day)L.push(()=>{P.med=day;propAsk('🩺 Rappel : ton examen annuel chez le médecin.',['🩺 Aller chez le médecin',null,()=>medOuting()]);});
+  if(free&&dayOf()===3&&h>=18&&h<19&&LIFE.bingoD!==day&&money>30&&P.bingo!==day)L.push(()=>{P.bingo=day;propAsk('🎱 C\'est soir de bingo à la paroisse!',['🎱 Aller jouer au bingo',null,()=>bingoOuting()]);});
+  if(flags.social<2&&h>=10&&h<20&&need.social<60&&free&&P.ami!==day){const o=[];if(h>13&&h<20)o.push(['🎮 Steve propose de passer chez toi',steveVisit]);if(h<18.5)o.push(['☕ Julie t\'invite au café',julieCafe]);if(weather!=='pluie'&&h<17.5)o.push(['🌳 Julie propose une marche au parc',juliePark]);if(o.length)L.push(()=>{P.ami=day;const c=pick(o);propAsk(c[0]+'!',['👍 Accepter','+Social',()=>c[1]()]);});}
+  if(money>600&&!delivery&&h>9&&h<21.5&&day-(LIFE.catD??-9)>=2&&P.cat!==day)L.push(()=>{P.cat=day;const cc=catalogChoice();if(cc)ctrlRun(cc);});
+  if(!contract&&h>=8.5&&h<19&&!flags.jobOff&&P.job!==day&&typeof jobChoice==='function')L.push(()=>{P.job=day;flags.jobOff=true;LIFE.jobAskD=day;ctrlRun(jobChoice());});
+  if(L.length&&Math.random()<.12){PROP.last=gm;pick(L)();}
+  }catch(e){console.error('propTick',e);}}
+/* --- options du menu pour les objets portés --- */
+{const _co4=ctrlOptions;ctrlOptions=function(){const O=_co4();if(Mc.inCar||Mc.area!=='home'||!Mc.carry)return O;const add=o=>{if(!O.some(x=>x.id===o.id))O.unshift(o);};
+  if(Mc.carry==='bag')add({id:'_putaway',e:'🧊',n:'Ranger l\'épicerie',ok:true,fn:()=>ctrlRun(putAway())});
+  if(Mc.carry==='baguette')add({id:'_bread',e:'🥖',n:'Ranger le pain',ok:true,fn:()=>ctrlRun([...at('home.fridge','fridge',2,{label:'Range le pain'}),F(()=>Mc.carry=null)])});
+  if(Mc.carry==='cooler')add({id:'_fish',e:'🐟',n:'Ranger les poissons',ok:true,fn:()=>ctrlRun([...at('home.fridge','fridge',3,{label:'Range ses poissons au frigo'}),F(()=>Mc.carry=null)])});
+  return O;};}
+/* --- événements imprévus supplémentaires (maison) : sucre, panne, animal sauvé --- */
+{const _ct=cevTick;cevTick=function(){_ct();if(!ctrlOn()||trans||Mc.inCar||MG.on||CHOICE||PARTY||CTRL.busy)return;if(tReal-(cevTick.t2||0)<1)return;cevTick.t2=tReal;const E=cevState(),h=hourOf(),day=dayN();if(day-E.last<2||Math.random()>.0015)return;
+  const L=[];if(Mc.area==='home'&&h>=9&&h<20&&Lise.area==='none'&&cevFresh('sugar',4))L.push(()=>{cevMark('sugar');knock();propAsk('🧂 Lise, la voisine, cogne : « Aurais-tu du sucre à me prêter? »',['🧂 Aller lui en porter','+Amitié',()=>evSugar()],null,'Désolé, j\'en ai pas');});
+  if(Mc.area==='home'&&h>=18&&h<22.5&&powerOn()&&cevFresh('outage',5))L.push(()=>{cevMark('outage');ctrlRun(evOutage(rnd(50,100)));});
+  if(OWN.chat&&!CATLOST&&h>=9&&h<19&&Mc.area==='home'&&cevFresh('petrun',6))L.push(()=>{cevMark('petrun');propAsk('🐾 '+PN()+' s\'est sauvé'+(PET().f?'e':'')+' par la porte!',['🔎 Partir à sa recherche',null,()=>evCat()],'Sans réponse, '+PN()+' reviendra tout seul.','Il va revenir tout seul');});
+  if(L.length)pick(L)();};}
+/* --- argent trouvé par terre --- */
+const CASH={g:null,x:0,z:0,v:0,t:0,next:0};
+function cashMesh(){if(CASH.g)return CASH.g;const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.32,.012,.15),new THREE.MeshStandardMaterial({color:'#6fbf73',emissive:'#2f7a43',emissiveIntensity:.35,roughness:.6}));b.position.y=.012;b.rotation.y=.4;g.add(b);
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.012,14),new THREE.MeshStandardMaterial({color:'#e8c34a',metalness:.7,roughness:.3,emissive:'#7a5a10',emissiveIntensity:.3}));c.rotation.x=PI/2;c.position.set(0,.35,0);c.scale.setScalar(1.6);g.add(c);g.scale.setScalar(1.3);g.visible=false;town.add(g);CASH.g=g;return g;}
+function cashTick(){if(Mc.area!=='town'||Mc.inCar||!ctrlOn()){if(CASH.g&&CASH.g.visible&&gm-CASH.t>30)CASH.g.visible=false;return;}const g=cashMesh();
+  if(g.visible){g.children[1].rotation.z=tReal*4;g.children[1].position.y=.35+Math.sin(tReal*3)*.06;if(Math.hypot(Mc.pos.x-CASH.x,Mc.pos.z-CASH.z)<.85){g.visible=false;addMoney(CASH.v,'Argent trouvé par terre');toast('💵 Chanceux! Marcel trouve '+CASH.v+' $ par terre!',true);fxPop('💵 +'+CASH.v+' $','#3ddc5a');say(Mc,pick(['Hé! De l\'argent!','C\'est ma journée chanceuse!','Personne? Bon, je le garde!']),2);try{const I=SFX._i;if(SFX.on&&I){I.tone(1568,.08,'square',.04);I.tone(2093,.15,'square',.04,.08);}}catch(e){}cnt('cash_found');}
+    else if(gm-CASH.t>40)g.visible=false;return;}
+  if(gm<CASH.next||!Mc.mv||Mc.pose==='stand')return;if(Math.random()>.004)return;CASH.next=gm+rnd(150,420);
+  const fw=[Math.sin(Mc.yaw),Math.cos(Mc.yaw)];for(let k=0;k<8;k++){const d=4+Math.random()*4,s=(Math.random()-.5)*3;const x=Mc.pos.x+fw[0]*d+fw[1]*s,z=Mc.pos.z+fw[1]*d-fw[0]*s;if(ctrlBlocked('town',x,z,.3)||(typeof onRoadPt==='function'&&onRoadPt(x,z)))continue;
+    const r=Math.random();CASH.v=r<.55?Math.ceil(rnd(1,5)):r<.85?pick([5,10]):r<.97?20:pick([50,100]);CASH.x=x;CASH.z=z;CASH.t=gm;g.position.set(x,0,z);g.visible=true;break;}}
+/* --- événements de rue --- */
+function streetTick(){if(Mc.area!=='town'||Mc.inCar||!ctrlOn()||CHOICE||CTRL.busy||trans||MG.on)return;if(tReal-(streetTick.t||0)<1)return;streetTick.t=tReal;const h=hourOf();if(h<8||h>=21)return;LIFE.st=LIFE.st||{};if(gm-(LIFE.st.last||-9999)<180)return;if(!Mc.mv||Math.random()>.006)return;LIFE.st.last=gm;
+  const L=[()=>{const ok=Math.random()<.7;propAsk('👛 Un passant échappe son portefeuille sans s\'en rendre compte!',['🏃 Courir le lui rapporter','+Social, peut-être une récompense',()=>[D('jog',1.5,{label:'Court rattraper le passant',say:'Monsieur! Votre portefeuille!'}),F(()=>{need.social=Math.min(100,need.social+15);if(ok){addMoney(20,'Récompense : portefeuille rapporté');toast('🙏 « Merci mille fois! » Il insiste pour donner 20 $ à Marcel.',true);}else toast('🙏 « Ah merci, vous êtes bien honnête! »',true);cnt('honnete');fxPop('😇');})]],null,'Faire comme si de rien n\'était');},
+   ()=>propAsk('🗺️ Un touriste perdu demande son chemin.',['🧭 L\'aider','+Social, petit pourboire',()=>[D('talk',2,{label:'Explique le chemin au touriste',say:'Tout droit, pis à gauche au dépanneur!'}),F(()=>{need.social=Math.min(100,need.social+12);const t=Math.random()<.5?5:0;if(t)addMoney(t,'Pourboire du touriste');toast('😊 Le touriste remercie Marcel'+(t?' et lui laisse 5 $':'')+'.',true);})]],null,'Désolé, pas le temps'),
+   ()=>propAsk('🎻 Un musicien de rue joue un air entraînant.',['🪙 Donner 5 $ et écouter','+Plaisir',()=>[D('clap',4,{label:'Écoute le musicien de rue',fx:{fun:2}}),F(()=>{addMoney(-5,'Musicien de rue');toast('🎶 Le musicien salue Marcel d\'un clin d\'œil.',true);})]],null,'Continuer son chemin'),
+   ()=>{need.hyg=Math.max(0,need.hyg-15);need.fun=Math.max(0,need.fun-5);toast('🐦 Un pigeon a fait ses besoins sur l\'épaule de Marcel… (−Hygiène)',false);say(Mc,'Ah non… sérieusement?!',2);},
+   ()=>{const c=pick(CONTACTS.filter(x=>!x.hide&&x.id!=='maman'));if(!c)return;propAsk('🐕 Un petit chien perdu suit Marcel. Sa médaille dit : « J\'appartiens à '+c.n.split(' ')[0]+' ».',['🏠 Le ramener à '+c.n.split(' ')[0],'+Amitié',()=>[D('pet',2,{label:'Flatte le petit chien perdu',say:'Viens, mon beau, on te ramène chez vous.'}),F(()=>{frXP(c.id,15);addMoney(25,'Récompense : chien retrouvé');toast('🐕 '+c.n.split(' ')[0]+' est tellement reconnaissant(e)! +25 $ et +Amitié',true);fxPop('💛 +15');})]],null,'Le laisser partir');},
+   ()=>{toast('🍦 Un camion de crème glacée passe dans la rue!',true);propAsk('🍦 Le camion de crème glacée est juste là!',['🍦 S\'acheter un cornet (4 $)','+Faim, +Plaisir',()=>[D('eat',3,{label:'Mange un cornet de crème glacée',fx:{food:3,fun:2}}),F(()=>addMoney(-4,'Crème glacée'))]],null,'Non merci');}];
+  pick(L)();}
+/* --- fouiller dans les poubelles de la rue --- */
+function binNear(x,z,r){let b=null,bd=r;for(const p of(window.BINP||[])){const d=Math.hypot(p[0]-x,p[1]-z);if(d<bd){bd=d;b=p;}}return b;}
+function binDig(b){const key=b[0].toFixed(1)+','+b[1].toFixed(1);LIFE.binD=LIFE.binD||{};const tried=LIFE.binD[key]===dayN();const a=approach('town',b[0]+.5,b[1]+.5);
+  return[...goTo(a),F(()=>{Mc.yaw=Math.atan2(b[0]-Mc.pos.x,b[1]-Mc.pos.z);Mc.tyaw=Mc.yaw;}),D('scrub',3,{label:'Fouille dans la poubelle',fx:{hyg:-2.5},say:pick(['Voyons voir…','Beurk… mais qui sait!',null])}),F(()=>{LIFE.binD[key]=dayN();cnt('poubelle');
+    if(tried){toast('🗑️ Déjà fouillée aujourd\'hui : il ne reste que des pelures de banane.',false);return;}const r=Math.random();
+    if(r<.5)toast(pick(['🗑️ Rien d\'intéressant… juste des vieux papiers.','🗑️ Beurk, une vieille pizza. Rien à garder.','🗑️ Que des emballages vides.']),false);
+    else if(r<.72){const n=Math.ceil(rnd(3,12));const v=Math.round(n*.1*100)/100;addMoney(Math.max(1,Math.round(v)),'Canettes consignées');toast('🥫 '+n+' canettes consignées! +'+Math.max(1,Math.round(v))+' $',true);}
+    else if(r<.85){const v=Math.ceil(rnd(1,8));addMoney(v,'Monnaie trouvée dans une poubelle');toast('🪙 De la petite monnaie au fond! +'+v+' $',true);fxPop('🪙 +'+v+' $','#f0c75e');}
+    else if(r<.91){addMoney(20,'Billet trouvé dans une poubelle');toast('💵 Un billet de 20 $ chiffonné! Wow!',true);fxPop('💵 +20 $','#3ddc5a');}
+    else if(r<.95){const w=Math.random()<.35?pick([10,25,50,100]):0;if(w){addMoney(w,'Gratteux gagnant trouvé');fxConfetti();}toast(w?'🎟️ Un gratteux oublié… GAGNANT de '+w+' $!':'🎟️ Un gratteux oublié… déjà gratté. Dommage!',!!w);}
+    else{need.fun=Math.max(0,need.fun-5);toast('🦝 AAAH! Un raton laveur surgit de la poubelle!',false);say(Mc,'AAAHHH!',2);try{SFX.clang();}catch(e){}}})];}
+{const _co5=ctrlOptions;ctrlOptions=function(){const O=_co5();if(Mc.area==='town'&&!Mc.inCar){const b=binNear(Mc.pos.x,Mc.pos.z,2.2);if(b&&!O.some(x=>x.id==='_bin'))O.push({id:'_bin',e:'🗑️',n:'Fouiller dans la poubelle',sub:'Peut-être de l\'argent… ou un raton',ok:true,fn:()=>ctrlRun(binDig(b))});}return O;};}
+{const _oo=objOptions;objOptions=function(hx,hz,ch){const O=_oo(hx,hz,ch)||[];if(Mc.area==='town'&&!Mc.inCar){const b=binNear(hx,hz,1.3);if(b&&!O.some(x=>x.id==='_bin'))O.unshift({id:'_bin',e:'🗑️',n:'Fouiller dans la poubelle',sub:'Peut-être de l\'argent… ou un raton',ok:true,fn:()=>ctrlRun(binDig(b))});}return O;};}
+
+/* v176 : contrôle au clavier — flèches ou WASD pour marcher/conduire, Maj pour courir */
+{const KJ={k:new Set(),act:false};const MAP={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',W:'u',s:'d',S:'d',a:'l',A:'l',d:'r',D:'r',z:'u',Z:'u',q:'l',Q:'l'};
+ const typing=e=>e.target&&(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable);
+ const upd=()=>{const K=KJ.k;const x=(K.has('r')?1:0)-(K.has('l')?1:0),y=(K.has('d')?1:0)-(K.has('u')?1:0);
+   if((x||y)&&ctrlOn()&&!MG.on&&!(typeof BUILD!=='undefined'&&BUILD)){if(JOY.id!=null&&!KJ.act)return;const d=Math.hypot(x,y);JOY.x=x/d;JOY.y=y/d;JOY.m=(Mc.inCar||K.has('shift'))?1:.72;
+     if(!KJ.act||!JOY.on){if(CTRL.menu)try{pmenuClose();}catch(e){}if(Mc.q[0]&&Mc.q[0].t!=='manual'&&!Mc.inCar&&!CHOICE)ctrlCancel();}JOY.on=true;KJ.act=true;}
+   else if(KJ.act){JOY.on=false;JOY.m=0;JOY.x=JOY.y=0;KJ.act=false;}};
+ addEventListener('keydown',e=>{if(typing(e)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='Shift'){KJ.k.add('shift');upd();return;}const v=MAP[e.key];if(!v||!ctrlOn()||MG.on)return;e.preventDefault();KJ.k.add(v);upd();});
+ addEventListener('keyup',e=>{if(e.key==='Shift'){KJ.k.delete('shift');upd();return;}const v=MAP[e.key];if(!v)return;KJ.k.delete(v);upd();});
+ addEventListener('blur',()=>{KJ.k.clear();upd();});
+ setInterval(()=>{if(KJ.act)upd();},250);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){KJ.k.clear();upd();}});}
 
 /* v171 : optimisation — les petits objets lointains de la ville ne sont plus dessinés (ni leurs ombres) */
 const DCULL={L:null,t:0,on:true};
