@@ -278,7 +278,7 @@ body.plein{overflow:hidden}body.plein .scene{position:fixed;inset:0;z-index:40;w
    super(small,...a);if(ref){const self=this;Object.defineProperty(this,'needsUpdate',{configurable:true,set(v){if(v===true){const src=ref.deref();if(src&&self.image===small){try{shrink(src,small);}catch(e){}}self.version++;}}});}}}
  THREE.CanvasTexture=CT;})();</script>
 <script>
-var GAME_VER=181;
+var GAME_VER=182;
 (()=>{
 const $=id=>document.getElementById(id);
 const sceneEl=$('scene');
@@ -5504,7 +5504,7 @@ function inYard(){if(Mc.area!=='town'||Mc.inCar)return false;const p=Mc.pos;retu
 const rnd2=(s,a,b)=>a+(b-a)*((s*7.31)%1);
 function shotCtx(){return inYard()+'|'+!!Mc.inCar+'|'+!!Mc.inBus+'|'+!!screenFor()+'|'+Mc.area+'|'+(Mc.pose==='walk'||Mc.pose==='run')+'|'+(['text','scroll','call'].includes(Mc.act)?Mc.act:'')+'|'+!!(Mc.q[0]&&Mc.q[0].partner);}
 function inBox(v){for(const b of AABB)if(v.x>b.x0&&v.x<b.x1&&v.z>b.z0&&v.z<b.z1&&v.y<b.h)return b;return null;}
-function clearCam(look,pos){const tmp=new V3();let last=look.clone();for(let i=1;i<=16;i++){tmp.lerpVectors(look,pos,i/16);if(inBox(tmp)){if(look.distanceTo(last)<3){pos.copy(look).add(new V3(4,14,10));}else pos.copy(last);return;}last.copy(tmp);}}
+function clearCam(look,pos){const tmp=new V3();let last=look.clone();for(let i=1;i<=16;i++){tmp.lerpVectors(look,pos,i/16);if(inBoxNW(tmp)){if(look.distanceTo(last)<3){pos.copy(look).add(new V3(4,14,10));}else pos.copy(last);return;}last.copy(tmp);}}
 function computeShot(dt){shot.t+=dt;const p=Mc.world(new V3());const yaw=Mc.yaw;const f=new V3(Math.sin(yaw),0,Math.cos(yaw)),r=new V3(Math.cos(yaw),0,-Math.sin(yaw));
   const out=Mc.area==='town'||!!OUTD[Mc.area];const head=p.clone();head.y+=Mc.pose==='sit'?1.15:(Mc.pose==='lie'?.8:1.6);
   let pos=new V3(),look=new V3(),fov=46;const s=shot.seed;
@@ -5572,7 +5572,7 @@ function computeMode(dt){const p=Mc.world(new V3());const car=Mc.inCar||Mc.inBus
   if(CAMV_MODE==='suivi'){if(town){pos.copy(p).addScaledVector(f,-(car?4.5+vl*.75:4.6)).add(new V3(0,car?2.6+vl*.12:2.1,0));look.copy(p).addScaledVector(f,car?2.5:.6).add(new V3(0,car?1:1.1,0));}else{pos.copy(p).addScaledVector(f,-2.6).add(new V3(0,1.9,0));look.copy(p).addScaledVector(f,.6).add(new V3(0,1.1,0));}fov=car?56:58;}
   else if(CAMV_MODE==='face'){if(town){pos.copy(p).addScaledVector(f,car?4+vl*.75:4.2).add(new V3(0,car?2.2+vl*.1:1.7,0));look.copy(p).add(new V3(0,car?1:1.2,0));}else{pos.copy(p).addScaledVector(f,2.4).add(new V3(0,1.65,0));look.copy(p).add(new V3(0,1.1,0));}fov=car?54:56;}
   else if(CAMV_MODE==='iso'){const k=town?(car?1.3+vl*.04:1):.7;if(CTSTEER()){if(tReal-(ISOCV.t||0)>.25||Math.hypot(p.x-ISOCV.x,p.z-ISOCV.z)>.8){ISOCV.t=tReal;ISOCV.x=p.x;ISOCV.z=p.z;let c=(Mc.area==='town'&&occAt(p.x,3.2,p.z))||occDyn(p.x,3.2,p.z);if(!c&&Mc.area==='town'){try{_orc.set(new V3(p.x,p.y+1.9,p.z),new V3(0,1,0));_orc.near=0;_orc.far=5;_orc.camera=cam;const hs=_orc.intersectObject(townG(),true);for(const h of hs){const o=h.object;if(o.isSprite||o.isLine||o.isPoints||!o.visible)continue;let ok=true;for(let a=o;a;a=a.parent){if(a.userData&&a.userData.chr||a.visible===false){ok=false;break;}}if(ok){const b=new THREE.Box3().setFromObject(o);if(b.min.y>p.y+1.8&&b.max.x-b.min.x<40&&b.max.z-b.min.z<40){c=true;break;}}}}catch(e){}}ISOCV.c=c;if(c){ISOCV.lx=p.x;ISOCV.lz=p.z;}}const cov=ISOCV.c||(ISOCV.lx!=null&&Math.hypot(p.x-ISOCV.lx,p.z-ISOCV.lz)<2.6);ISOLOW+=((cov?1:0)-ISOLOW)*(1-Math.exp(-dt*(CAMFIX?60:2.5)));const ISD=lerp(8.2,5,ISOLOW),ISH=lerp(8.6,2.7,ISOLOW);const lk=p.clone().add(new V3(0,.9,0));const arm=yw=>new V3(p.x-Math.sin(yw)*ISD,p.y+ISH,p.z-Math.cos(yw)*ISD);const v=new V3();
-      const fr=yw=>{const cp=arm(yw);for(let i=2;i<=20;i++){v.lerpVectors(lk,cp,i/20);if(inBox(v))return(i-1.6)/20;if(Math.hypot(v.x-p.x,v.z-p.z)>1.8){if(occDyn(v.x,v.y,v.z)||(v.y>1.6&&Mc.area==='town'&&occAt(v.x,v.y,v.z)))return(i-1.6)/20;if(Mc.area==='town')for(const t of TREEP){const s2=t[2];if(v.y<2.3*s2||v.y>6.6*s2)continue;const dx=v.x-t[0],dz=v.z-t[1];if(dx*dx+dz*dz<(2.3*s2)*(2.3*s2))return(i-1.6)/20;}}}return 1;};
+      const fr=yw=>{const cp=arm(yw);for(let i=2;i<=20;i++){v.lerpVectors(lk,cp,i/20);if(inBoxNW(v))return(i-1.6)/20;if(Math.hypot(v.x-p.x,v.z-p.z)>1.8){if(occDyn(v.x,v.y,v.z)||(v.y>1.6&&Mc.area==='town'&&occAt(v.x,v.y,v.z)))return(i-1.6)/20;if(Mc.area==='town')for(const t of TREEP){const s2=t[2];if(v.y<2.3*s2||v.y>6.6*s2)continue;const dx=v.x-t[0],dz=v.z-t[1];if(dx*dx+dz*dz<(2.3*s2)*(2.3*s2))return(i-1.6)/20;}}}return 1;};
       let best=ISOOFF,bf=fr(camSY+ISOOFF);if(bf<1){for(const o of[0,.3,-.3,.6,-.6,.9,-.9,1.25,-1.25,1.6,-1.6,2.0,-2.0]){const f2=fr(camSY+o);if(f2>bf+.05||(f2>=1&&bf>=1&&Math.abs(o)<Math.abs(best))){bf=f2;best=o;}}}else if(Math.abs(ISOOFF)>.01&&fr(camSY+ISOOFF*.85)>=1)best=ISOOFF*.85;else if(fr(camSY)>=1)best=0;
       ISOOFF+=(best-ISOOFF)*(1-Math.exp(-dt*(CAMFIX?60:3.2)));pos.copy(arm(camSY+ISOOFF));look.copy(lk);}
     else{pos.copy(p).add(new V3(9*k,9*k,9*k));look.copy(p).add(new V3(0,.9,0));}fov=40;}
@@ -10836,6 +10836,137 @@ function crashCheck(){let o=null;try{o=JSON.parse(localStorage.getItem(CKEY)||'n
   const msg='⚠️ Dernière session interrompue vers '+o.gm+' — '+(o.now||'?').replace(/^Marcel /,'')+(o.mg?' [mini-jeu '+o.mg+']':'')+' · '+kind;
   setTimeout(()=>{try{toast(msg,true);clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').className='',10000);}catch(e){}},2600);try{LIFE.crashLog=(LIFE.crashLog||[]).slice(-9);LIFE.crashLog.push(o);}catch(e){}console.warn('CRASH',o,dt);}
 setInterval(()=>crashMark(false),2000);addEventListener('pagehide',()=>crashMark(true));document.addEventListener('visibilitychange',()=>crashMark(document.hidden));
+/* ===== v182 : corrections (caméra 📐 et cabines, placement des cabines, fenêtres espacées, Tokyo dans Messages) ===== */
+function inBoxNW(v){for(const b of AABB)if(!b.wc&&v.x>b.x0&&v.x<b.x1&&v.z>b.z0&&v.z<b.z1&&v.y<b.h)return b;return null;}
+/* cabines : seulement sur le gazon, loin des arbres */
+const WCRC={rc:null,ms:null};
+function wcGrass(x,z){try{if(!WCRC.rc){WCRC.rc=new THREE.Raycaster();WCRC.rc.camera=cam;town.updateMatrixWorld(true);const L=[];town.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&!(o.parent&&o.parent.userData&&o.parent.userData.wc))L.push(o);});WCRC.ms=L;}
+  for(const[a,b]of[[0,0],[.75,.75],[-.75,.75],[.75,-.75],[-.75,-.75]]){WCRC.rc.set(new V3(x+a,6,z+b),new V3(0,-1,0));const h=WCRC.rc.intersectObjects(WCRC.ms,false).filter(q=>q.point.y<.35)[0];if(!h)return false;const m=Array.isArray(h.object.material)?h.object.material[0]:h.object.material;if(!m||!m.color||h.point.y>.03)return false;const c=m.color;if(!(c.g>c.r*1.1&&c.g>c.b*1.1))return false;}return true;}catch(e){return false;}}
+wcTownInit=function(){if(WCS.town)return WCS.town;WCS.town=[];try{if(typeof town==='undefined'||!town||typeof TOWN_SPOTS==='undefined')return WCS.town;
+  const anchors=['kiosk','parkN','m_parc','gaskiosk','b_gym','b_mall','b_arena','b_lib','b_casino','b_gare','b_cvb_cafe','b_peche','b_quilles','b_hopital','b_pharma','b_quinc','b_cine','b_boul','b_office','b_eglise','b_ecole','b_micro','b_garage','b_poste','b_dep'].filter(k=>TOWN_SPOTS[k]);
+  const SP=[];for(const k of Object.keys(TOWN_SPOTS)){if(k[0]==='_')continue;try{const p=spotPos('town',k);SP.push([p.x,p.z]);}catch(e){}}
+  const near=(L,x,z,d)=>L.some(q=>Math.hypot(q[0]-x,q[1]-z)<d);
+  const ok=(x,z,ry)=>{if(Math.abs(x)>225||Math.abs(z)>225)return false;const dx=Math.sin(ry)*1.2,dz=Math.cos(ry)*1.2;
+    for(const[a,b]of[[0,0],[2.4,0],[-2.4,0],[0,2.4],[0,-2.4],[dx,dz]])if(onRoadPt(x+a,z+b))return false;
+    if(ctrlBlocked('town',x,z,1.25)||ctrlBlocked('town',x+dx,z+dz,.45))return false;
+    try{if(occGridH(x,z,1.0,.12)||occGridH(x+dx,z+dz,.35,.12))return false;}catch(e){}
+    if(TREEP.some(t=>Math.hypot(t[0]-x,t[1]-z)<2.4*(t[2]||1)+1.1))return false;
+    if(near(window.BINP||[],x,z,2.5)||near(SP,x,z,2.6))return false;if(WCS.town.some(c=>Math.hypot(c.x-x,c.z-z)<30))return false;
+    return wcGrass(x,z)&&wcGrass(x+dx,z+dz);};
+  for(const k of anchors){const A=spotPos('town',k);let done=false;
+    for(const r of[5,6.5,8,9.5,11,13,15,17]){for(let i=0;i<16&&!done;i++){const a=i*PI/8;const x=A.x+Math.sin(a)*r,z=A.z+Math.cos(a)*r;const ry=Math.atan2(A.x-x,A.z-z);if(!ok(x,z,ry))continue;
+      const m=wcMesh(false);m.userData.wc=1;m.position.set(x,0,z);m.rotation.y=ry;town.add(m);AABB.push({x0:x-.72,x1:x+.72,z0:z-.72,z1:z+.72,h:2.4,wc:1});
+      const n=WCS.town.length,dx2=x+Math.sin(ry)*1.15,dz2=z+Math.cos(ry)*1.15;TOWN_SPOTS['_wc'+n]={node:nearestNode(dx2,dz2),extra:[[dx2,dz2]],yaw:ry+PI};WCS.town.push({x,z,ry,dx:dx2,dz:dz2,k:'_wc'+n,m});done=true;}if(done)break;}}}catch(e){console.error('wc town',e);}
+  return WCS.town;};
+/* fenêtres de choix : jamais deux coup sur coup */
+let POPLAST=-99,POPWAS=false;
+{const _dc=dfPopClose;dfPopClose=function(){_dc.apply(this,arguments);POPLAST=tReal;};}
+function popQuiet(){if(CHOICE){POPWAS=true;return true;}if(POPWAS){POPWAS=false;POPLAST=tReal;}if(typeof PAUSE!=='undefined'&&PAUSE.dfp)return true;return tReal<25||tReal-POPLAST<25;}
+{const _p=propTick;propTick=function(){if(popQuiet())return;return _p();};const _c=cevTick;cevTick=function(){if(popQuiet()){try{fireTick();burgEndTick();leakTick();}catch(e){}return;}return _c();};const _i=initTick;initTick=function(){if(popQuiet())return;return _i();};}
+/* Messages au Japon : plus de boutons d'invitation grisés */
+{const _ch=convHTML;convHTML=function(c){let o=_ch(c);if(!LIFE.tokyo)return o;const i=o.lastIndexOf('<div class="cmut" style="margin-top:6px">Inviter');if(i<0)return o;const d=Math.max(0,(LIFE.tokyo.end||0)-Math.floor(gm/1440));
+  return o.slice(0,i)+`<div class="cban" style="margin-top:8px"><span>✈️ <b>En voyage à Tokyo</b><br><span class="cmut">De retour ${d<=0?'bientôt':d===1?'demain':'dans '+d+' jours'}. Les invitations attendront ton retour.</span></span></div>`;};}
+
+/* ===== v182 : jaser en personne avec des choix de sujets ===== */
+let CONV=null;
+const CTOP=[
+ {k:'blague',e:'😂',t:'Raconter une blague',like:['Farceur','Joyeux','Fêtard'],dis:['Intello','Timide'],b:.55,fun:4,m:()=>pick(JOKES)[0],ok:['Hahaha! Elle est bonne!','😂 Ayoye, t\'es drôle!','Hahaha, je vais la raconter à mes chums!'],ko:['…Ah. OK.','Hum… je la connaissais.','😐 Pas fort, Marcel.']},
+ {k:'hockey',e:'🏒',t:'Parler de hockey',like:['Sportif','Fêtard'],dis:['Créatif','Zen'],b:.5,m:['As-tu vu la game hier? Quel but en prolongation!','Le Canadien va-tu faire les séries cette année?'],ok:['Oui! J\'ai crié tellement fort!','Certain! Go Habs go! 🏒'],ko:['Bof, le hockey, c\'est pas mon genre.','Je regarde pas ça, moi…']},
+ {k:'potin',e:'🗣️',t:'Potiner sur le quartier',like:['Bavard','Farceur'],dis:['Zen','Timide','Intello'],b:.45,m:['As-tu entendu? Le voisin s\'est acheté un char rouge flash!','Paraît que la boulangerie va changer de propriétaire…'],ok:['Non?! Raconte-moi tout!','Hein! Je le savais pas! 😮'],ko:['Je préfère pas parler dans le dos du monde.','Hum… c\'est pas de mes affaires.']},
+ {k:'meteo',e:'🌤️',t:'Parler de la météo',like:[],dis:[],b:.85,small:1,m:()=>RAIN()?'Ouf, il mouille encore aujourd\'hui!':tempNow()<0?'Il fait frette en titi, hein?':tempNow()>24?'Quelle chaleur aujourd\'hui!':'Belle journée, hein?',ok:['Ah ça, c\'est ben vrai!','Oui hein? On est gâtés.','Tu l\'as dit!'],ko:['…Oui. La météo. Fascinant.']},
+ {k:'compl',e:'👏',t:'Faire un compliment',like:['Coquet','Romantique','Timide'],dis:[],b:.65,m:['J\'aime beaucoup ton style aujourd\'hui!','T\'as l\'air en pleine forme!','T\'as toujours le mot pour rire, toi.'],ok:['Oh, merci! C\'est gentil! 😊','Arrête, tu me fais rougir! ☺️'],ko:['Euh… merci? C\'est un peu bizarre.']},
+ {k:'musique',e:'🎵',t:'Parler de musique',like:['Mélomane','Créatif','Fêtard'],dis:[],b:.5,m:['As-tu écouté le dernier album des Cowboys Fringants?','Je me suis remis à la guitare!'],ok:['J\'adore! On devrait aller à un show!','Wow! Tu me joueras une toune!'],ko:['La musique, moi, ça me passe dix pieds par-dessus la tête.']},
+ {k:'bouffe',e:'🍔',t:'Parler de bouffe',like:['Gourmand','Fêtard'],dis:[],b:.55,m:['Connais-tu une bonne place pour une poutine?','J\'ai fait un pâté chinois hier, une tuerie!'],ok:['Ah oui! Le casse-croûte au coin, c\'est la meilleure!','Miam! Tu m\'en garderas un morceau!'],ko:['J\'essaie de manger plus santé ces temps-ci…']},
+ {k:'jeux',e:'🎮',t:'Parler de jeux vidéo',like:['Geek','Fêtard'],dis:['Amoureux de la nature','Zen'],b:.45,m:['As-tu essayé le nouveau jeu de course?','J\'ai battu mon record à l\'arcade!'],ok:['Oui! Je suis accro! On joue ensemble?','Nice! C\'est quoi ton score?'],ko:['Les jeux vidéo, c\'est pour les enfants, non?']},
+ {k:'animaux',e:'🐶',t:'Parler d\'animaux',like:['Ami des animaux','Amoureux de la nature'],dis:[],b:.5,m:['As-tu des animaux, toi?','J\'ai vu un raton laveur dans ma poubelle hier!'],ok:['Oui, un chien! C\'est mon meilleur ami 🐕','Hahaha, les ratons, ce sont des petits bandits!'],ko:['Les animaux, je suis allergique…']},
+ {k:'livre',e:'📚',t:'Discuter d\'un livre',like:['Intello','Créatif','Timide'],dis:['Fêtard','Sportif'],b:.45,m:['Je lis un roman de Michel Tremblay, c\'est excellent.','As-tu un bon livre à me conseiller?'],ok:['Oh, j\'adore Tremblay!','Oui! Je t\'en prête un, si tu veux.'],ko:['Lire? J\'ai pas lu un livre depuis le secondaire…']},
+ {k:'nature',e:'🌿',t:'Parler de plein air',like:['Amoureux de la nature','Sportif','Zen'],dis:['Geek'],b:.5,m:['Je pense aller camper au parc national.','As-tu déjà fait du kayak?'],ok:['Quelle bonne idée! J\'adore le camping!','Oui! C\'est tellement relaxant.'],ko:['Les moustiques, très peu pour moi.']},
+ {k:'tokyo',e:'✈️',t:'Parler du Japon',cond:()=>!!LIFE.tokyo||C_('tkNuit')>0,like:['Bavard','Geek'],dis:[],b:.7,m:()=>LIFE.tokyo?pick(['C\'est mon premier voyage au Japon!','Tout est tellement propre ici!']):pick(['Je suis allé à Tokyo! Les sushis là-bas, c\'est autre chose!','Au Japon, les toilettes ont 40 boutons!']),ok:['Wow! Chanceux! Raconte!','Hahaha, sérieux?! Il faut que j\'y aille!'],ko:['Ah… OK. Moi, je voyage pas.']},
+ {k:'confier',e:'💭',t:'Se confier',cond:()=>CONV&&CONV.id&&frInfo(CONV.id).l>=3,like:['Romantique','Zen','Timide'],dis:['Farceur'],b:.6,m:['Des fois, je me sens un peu seul, tu sais…','J\'ai des grosses décisions à prendre ces temps-ci.'],ok:['Je suis là pour toi, Marcel. ❤️','Tu peux toujours m\'en parler.'],ko:['Euh… on se connaît pas tant que ça.']}];
+function convSub(){const C=CONV;const tr=C.id?C.tr.map(t=>t[0]+' '+t[1]).join(' · '):(C.known.length?'Tu sais qu\'il/elle aime : '+C.known.join(' · '):'Personnalité inconnue — essaie différents sujets!');return'Échange '+(C.n+1)+'/4 · '+tr;}
+function convYaw(){const c=CONV.c;return Math.atan2(c.pos.x-Mc.pos.x,c.pos.z-Mc.pos.z);}
+function convStart(c,nm){const k=CONTACTS.find(x=>x.ch===c)||(c.name&&!c.staff?CONTACTS.find(x=>!x.ch&&x.n.split(' ')[0]===c.name):null);const idx=ALL.indexOf(c);CONV={c,id:k?k.id:null,nm,tr:traitsOf(k||{id:'ped'+idx+(c.name||'')}),used:{},n:0,ok:0,known:[]};
+  const ya=convYaw();try{c.yaw=c.tyaw=ya+PI;if(!c.staff&&c.q)c.q.unshift(W(()=>!CONV||CONV.c!==c,{a:'idle',yaw:ya+PI,max:180}));}catch(e){}
+  return[D('wave',1,{yaw:ya,label:'Aborde '+nm,say:pick(['Salut! Comment ça va?','Allô! Ça va bien?','Hé, salut!'])}),...convRound()];}
+function convRound(){const C=CONV;if(!C)return[];const av=CTOP.filter(t=>!t.cond||t.cond());const sh=[...av].sort(()=>Math.random()-.5);let L=sh.filter(t=>!C.used[t.k]).slice(0,4);if(L.length<4)L=L.concat(sh.filter(t=>C.used[t.k]).slice(0,4-L.length));
+  const opts=L.map(t=>({t:t.e+' '+t.t,sub:C.used[t.k]?'Déjà abordé…':'',fn:()=>[],topic:t})).concat([{t:'👋 Dire au revoir',none:true}]);
+  return[F(()=>{showChoice('💬 Jaser avec '+C.nm,opts,convSub());if(CHOICE)CHOICE.dur=30;}),W(()=>!CHOICE||CHOICE.done,{a:'talk',label:'Jase avec '+C.nm,max:240,warp:.15,yaw:convYaw()}),
+    F(()=>{const ch=CHOICE;CHOICE=null;$('choix').classList.toggle('on',false);if(!CONV)return;const p=ch&&ch.pick;if(!p||p.none){Mc.q.unshift(...convEnd());return;}Mc.q.unshift(...convDo(p.topic));})];}
+function convDo(T){const C=CONV,c=C.c,ya=convYaw();const names=C.tr.map(t=>t[1]);const lk=T.like.some(x=>names.includes(x)),dk=T.dis.some(x=>names.includes(x));const lvl=C.id?frInfo(C.id).l:0;const mv=moodVal();
+  let p=T.b+(lk?.3:0)-(dk?.3:0)+Math.min(.2,lvl*.02)+(mv>70?.05:mv<30?-.1:0)-(C.used[T.k]?.35:0);p=clamp(p,.1,.95);const win=Math.random()<p;C.used[T.k]=1;
+  const ml=typeof T.m==='function'?T.m():pick(T.m);const rp=pick(win?T.ok:T.ko);const dur=4.2;
+  return[F(()=>{try{if(!c.staff&&c.q)c.q.unshift(D('talk',dur,{yaw:ya+PI,warp:.3}));}catch(e){}}),D('talk',dur,{yaw:ya,warp:.3,speaker:true,chat:[['m',ml],['p',rp]],partner:c,label:'Jase avec '+C.nm}),
+    F(()=>{try{if(!c.staff&&c.q)c.q.unshift(D(win?'laugh':'facepalm',1.6,{yaw:ya+PI,warp:.3}));}catch(e){}
+      if(win){C.ok++;const s=T.small?4:8;need.social=Math.min(100,need.social+s);if(T.fun||!T.small)need.fun=Math.min(100,need.fun+(T.fun||2));if(C.id)try{frXP(C.id,T.small?3:6);}catch(e){}
+        if(lk&&!C.id){const t=C.tr.find(x=>T.like.includes(x[1]));if(t&&!C.known.includes(t[0]+' '+t[1]))C.known.push(t[0]+' '+t[1]);}try{fxPop('+'+s+' 💬 '+(lk?'Ça lui plaît!':'Social'),'#7ee08a');}catch(e){}}
+      else{need.social=Math.min(100,need.social+1);try{fxPop(dk?'😬 Pas son genre…':'😬 Malaise','#f3a3a5');}catch(e){}}}),
+    D(win?'laugh':'facepalm',1.4,{yaw:ya,warp:.3,label:win?'Rit avec '+C.nm:'Malaise…'}),
+    F(()=>{if(!CONV)return;CONV.n++;Mc.q.unshift(...(CONV.n>=4?convEnd(true):convRound()));})];}
+function convEnd(tired){const C=CONV;if(!C)return[];const ya=convYaw();
+  return[D('wave',1.2,{yaw:ya,label:'Dit au revoir à '+C.nm,say:tired?pick(['Bon, je dois y aller! C\'était le fun!','Faut que je file, à la prochaine!']):pick(['Bon ben, à la prochaine!','Bonne journée!'])}),
+    F(()=>{const c=CONV;CONV=null;if(!c)return;try{cnt('jase');}catch(e){}if(c.ok>=3){need.social=Math.min(100,need.social+5);if(c.id)try{frXP(c.id,4);}catch(e){}toast('🌟 Super jase avec '+c.nm+'! ('+c.ok+'/'+c.n+' sujets réussis, bonus +5 social)',true);}else if(c.n)toast('💬 Jase avec '+c.nm+' : '+c.ok+'/'+c.n+' sujets réussis',c.ok>0);})];}
+{const _cc=ctrlCancel;ctrlCancel=function(){_cc.apply(this,arguments);CONV=null;};}
+{const _co=ctrlOptions;ctrlOptions=function(){const O=_co();try{const o=O.find(x=>x.id==='_talk');if(o){const np=nearPeople(2.6)[0];if(np){const nm=o.n.replace(/^Jaser avec /,'');o.sub='Choisis tes sujets de conversation';o.fn=()=>ctrlRun(convStart(np,nm));}}}catch(e){}return O;};}
+
+/* ===== v182 : souvenirs de Tokyo ===== */
+const SOUV={
+ lanterne:{n:'Lanterne japonaise',e:'🏮',p:45,w:.6,d:.6,b:g=>{const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});const cy=(r1,r2,h,c,y,e)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),e?new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35,roughness:.6}):M(c));m.position.y=y;m.castShadow=true;g.add(m);return m;};cy(.22,.25,.05,'#222',.025);cy(.025,.025,1.3,'#3a2a20',.67);const s=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),new THREE.MeshStandardMaterial({color:'#d8342a',emissive:'#ff5a3a',emissiveIntensity:.35,roughness:.6}));s.scale.set(1,1.25,1);s.position.y=1.15;s.castShadow=true;g.add(s);cy(.13,.13,.06,'#1a1a1a',1.47);cy(.13,.13,.06,'#1a1a1a',.83);},
+   acts:[['Admire sa lanterne japonaise','think',4,{fun:.5},'*Ça me rappelle Tokyo…*']]},
+ maneki:{n:'Maneki-neko (chat porte-bonheur)',e:'🐱',p:25,w:.5,d:.5,b:g=>{const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5});const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};const sp=(r,c,x,y,z,sx,sy)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),M(c));m.position.set(x,y,z);m.scale.set(sx||1,sy||1,1);m.castShadow=true;g.add(m);return m;};
+   bx(.42,.6,.42,'#7a5236',0,.3,0);sp(.13,'#ffffff',0,.75,0,1,1.15);sp(.11,'#ffffff',0,.97,0);sp(.035,'#ffffff',-.07,1.07,0);sp(.035,'#ffffff',.07,1.07,0);sp(.04,'#ffffff',.12,1.02,.02,1,1.6);bx(.16,.025,.03,'#d8342a',0,.87,.09);sp(.025,'#f1c40f',0,.84,.11);},
+   acts:[['Flatte le chat porte-bonheur','give',2,{fun:.6},'*Apporte-moi de la chance, minou!*']]},
+ katana:{n:'Katana décoratif',e:'⚔️',p:120,w:1.1,d:.4,b:g=>{const M=(c,m)=>new THREE.MeshStandardMaterial({color:c,roughness:m?.25:.6,metalness:m?.8:0});const bx=(w,h,d,c,x,y,z,mt)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,mt));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
+   bx(1.0,.7,.3,'#2a1a14',0,.35,0);bx(.06,.25,.06,'#2a1a14',-.35,.82,0);bx(.06,.25,.06,'#2a1a14',.35,.82,0);bx(.95,.035,.03,'#dfe6ea',.05,.92,0,1);bx(.25,.045,.045,'#1a1a1a',-.42,.92,0);bx(.03,.09,.09,'#c9a227',-.29,.92,0,1);},
+   acts:[['Admire son katana','think',3,{fun:.5},'*Un vrai samouraï du Québec!*']]},
+ bonsai:{n:'Bonsaï',e:'🌳',p:70,w:.5,d:.5,b:g=>{const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7});const m1=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.42),M('#5a3a28'));m1.position.y=.275;g.add(m1);const p=new THREE.Mesh(new THREE.BoxGeometry(.36,.1,.24),M('#2f5f8a'));p.position.y=.6;g.add(p);const t=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.3,8),M('#5b3a1e'));t.position.set(.03,.78,0);t.rotation.z=-.3;g.add(t);for(const[x,y,z,r]of[[-.04,.95,0,.11],[.1,.9,.03,.09],[-.12,.86,-.02,.08]]){const s=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),M('#3f7f3a'));s.position.set(x,y,z);s.scale.y=.6;s.castShadow=true;g.add(s);}},
+   acts:[['Taille son bonsaï','water',8,{fun:.7},'*Patience et longueur de temps…*']]},
+ daruma:{n:'Poupée Daruma',e:'🔴',p:20,w:.4,d:.4,b:g=>{const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.45});const b=new THREE.Mesh(new THREE.BoxGeometry(.36,.5,.36),M('#7a5236'));b.position.y=.25;g.add(b);const s=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),M('#c8231c'));s.scale.y=1.15;s.position.y=.67;s.castShadow=true;g.add(s);const f=new THREE.Mesh(new THREE.CircleGeometry(.075,16),M('#f5e6c8'));f.position.set(0,.7,.147);g.add(f);for(const x of[-.03,.03]){const e=new THREE.Mesh(new THREE.CircleGeometry(.012,8),M('#111'));e.position.set(x,.72,.149);g.add(e);}},
+   acts:[['Fait un vœu au Daruma','think',2,{fun:.5},'*Je souhaite… une belle vie!*']]},
+ paravent:{n:'Paravent japonais',e:'🎎',p:150,w:1.5,d:.4,b:g=>{const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7,side:THREE.DoubleSide});const tx=ctex(128,(c,s)=>{c.fillStyle='#f3e6c8';c.fillRect(0,0,s,s);c.fillStyle='#8fb0c8';c.beginPath();c.moveTo(0,s*.75);c.lineTo(s*.5,s*.3);c.lineTo(s,s*.75);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(s*.38,s*.41);c.lineTo(s*.5,s*.3);c.lineTo(s*.62,s*.41);c.fill();c.fillStyle='#d8342a';c.beginPath();c.arc(s*.78,s*.22,s*.08,0,7);c.fill();});
+   for(let i=0;i<3;i++){const pn=new THREE.Mesh(new THREE.BoxGeometry(.5,1.6,.03),new THREE.MeshStandardMaterial({color:'#ffffff',map:tx,roughness:.8}));pn.position.set(-.5+i*.5,.82,(i%2)*.12-.06);pn.rotation.y=(i%2?.25:-.25);pn.castShadow=true;g.add(pn);}},
+   acts:[['Admire le mont Fuji sur son paravent','think',4,{fun:.6},'*Le mont Fuji… quel souvenir!*']]}};
+for(const k in SOUV){const S=SOUV[k];FCAT['sv_'+k]={n:S.n,e:S.e,p:0,souv:k,w:S.w,d:S.d,solid:1,use:'front',b:S.b,acts:S.acts.map(a=>({n:a[0],a:a[1],d:a[2],fx:a[3],o:a[4]?{say:a[4]}:{}}))};}
+{const _am=addMoney;addMoney=function(v){if(!v)return;return _am.apply(this,arguments);};}
+function souvAvail(k){const own=(LIFE.souv&&LIFE.souv[k])||0;const placed=(LIFE.furn||[]).filter(f=>f.id==='sv_'+k).length;return own-placed;}
+{const _br=buildRender;buildRender=function(){_br();try{const p=$('buildP');if(!p)return;p.querySelectorAll('[data-it^="sv_"]').forEach(b=>{const k=b.dataset.it.slice(3);const n=souvAvail(k);if(n<=0)b.remove();else{b.classList.remove('no');const t=b.querySelector('b');if(t)t.textContent='🎁 Souvenir ×'+n;}});
+  const H=BUILD&&BUILD.f;if(H&&FCAT[H.f.id]&&FCAT[H.f.id].souv){const s=p.querySelector('[data-k=sell]');if(s)s.textContent='📦 Ranger';const ok=p.querySelector('[data-k=ok]');if(ok&&!H.orig)ok.textContent='✓ Placer';}}catch(e){}};}
+{const _bp=buildPlace;buildPlace=function(){const H=BUILD&&BUILD.f;if(H&&!H.orig&&FCAT[H.f.id]&&FCAT[H.f.id].souv&&souvAvail(FCAT[H.f.id].souv)<=0){toast('Tu n\'as plus ce souvenir en réserve',false);return;}return _bp();};}
+function souvMenu(){const L=Object.entries(SOUV).map(([k,S])=>({id:'_sv'+k,e:S.e,n:S.n+' — '+S.p+' $',sub:'En réserve : '+((LIFE.souv&&LIFE.souv[k])||0),ok:money>=S.p?true:'Pas assez d\'argent',fn:()=>{if(money<S.p){toast('Pas assez d\'argent',false);return;}addMoney(-S.p,'Souvenir de Tokyo : '+S.n);LIFE.souv=LIFE.souv||{};LIFE.souv[k]=(LIFE.souv[k]||0)+1;cnt('souv');try{fxPop('🎁 '+S.e,'#ffd27a');}catch(e){}say(Mc,pick(['Ça va être beau dans mon salon!','Un beau souvenir!','Arigato!']),2);toast('🎁 '+S.n+' dans ta valise! Place-le chez toi avec 🛠️ (mode construction) à ton retour.',true);}}));pmenuOpen(L,'🎁 Souvenirs de Tokyo');}
+{const _co=ctrlOptions;ctrlOptions=function(){const O=_co();try{const a=Mc.area;if(LIFE.tokyo&&!Mc.inCar&&(a==='tksouv'||a==='aeroport'||(TOKAREAS.has(a)&&!/^(hotel|avion|route|wagon|metro|tkmetro)$/.test(a)))){if(!O.some(o=>o.id==='_souv'))O.unshift({id:'_souv',e:'🎁',n:'Acheter un souvenir',sub:a==='tksouv'?'Boutique de souvenirs':'Kiosque à souvenirs',ok:true,fn:()=>setTimeout(souvMenu,30)});}}catch(e){}return O;};}
+
+/* ===== v182 : tutoriel guidé ===== */
+const TUTF={};
+const TUT=[
+ {t:'Bouge Marcel',d:'Glisse ton doigt sur l\'écran pour le faire marcher (au clavier : les flèches). Pousse plus loin pour courir.',ok:()=>TUTF.p0&&Mc.area===TUTF.a0&&Math.hypot(Mc.pos.x-TUTF.p0.x,Mc.pos.z-TUTF.p0.z)>3},
+ {t:'Ouvre son menu',d:'Touche Marcel : son menu d\'actions s\'ouvre (toilettes, sieste, chanter…). Touche aussi un meuble ou une personne pour voir leurs actions.',ok:()=>TUTF.pm},
+ {t:'Ses besoins',d:'Touche le losange en haut à gauche pour voir ses 6 besoins et son humeur.',hl:'moodB',ok:()=>$('needP')&&$('needP').classList.contains('on')},
+ {t:'Combler un besoin',d:'Dans la liste, touche un besoin : Marcel s\'en occupe tout seul. Le bouton ⏹ Arrêter interrompt une activité.',ok:()=>TUTF.na},
+ {t:'Les caméras',d:'Essaie une autre caméra avec les boutons en bas : 🧍 derrière lui, 🙂 de face, 📐 de côté, 🛰️ du ciel.',hl:'camModes',ok:()=>TUTF.cam},
+ {t:'Le cellulaire',d:'Touche 📱 : emplois, banque, messages, défis… Le jeu est en pause pendant que tu l\'utilises.',hl:'cellB',ok:()=>CELL.on},
+ {t:'Bravo!',d:'Tu connais l\'essentiel! Tout le reste est expliqué dans 📱 → ❓ Aide. Voici 50 $ pour bien commencer.',fin:1}];
+{const st=document.createElement('style');st.textContent=`#tutC{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:31;width:min(330px,calc(100% - 32px));background:rgba(18,22,30,.94);color:#fff;border:1px solid #3ddc5a;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px #0008;display:none;font-size:.8rem;line-height:1.4}
+#tutC.on{display:block}#tutC .tt{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.9rem;margin-bottom:3px}#tutC .tt small{font-weight:600;color:#9fe8b0;font-size:.68rem}#tutC .tb{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}#tutC button{border:0;border-radius:9px;padding:6px 10px;font-weight:700;font-size:.74rem;cursor:pointer;background:#2c3442;color:#cfd6e2}#tutC button.go{background:#3ddc5a;color:#0b2a12}
+#tutC .bar{height:4px;background:#2c3442;border-radius:2px;margin-top:7px;overflow:hidden}#tutC .bar i{display:block;height:100%;background:#3ddc5a}.tutHL{animation:tutHL 1.1s infinite;border-radius:12px}@keyframes tutHL{0%,100%{box-shadow:0 0 0 0 #3ddc5acc}50%{box-shadow:0 0 0 7px #3ddc5a00}}`;document.head.appendChild(st);
+ const d=document.createElement('div');d.id='tutC';d.setAttribute('role','dialog');d.setAttribute('aria-label','Tutoriel');sceneEl.appendChild(d);for(const ev of['pointerdown','touchstart','mousedown'])d.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+ d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='skip'){LIFE.tutDone=true;tutRender();toast('Tutoriel passé — il reste dans 📱 → ❓ Aide',false);}else if(b.dataset.k==='end'){LIFE.tutDone=true;addMoney(50,'Prime de bienvenue');try{fxConfetti();}catch(x){}tutRender();}});}
+{const _pm=pmenuOpen;pmenuOpen=function(){TUTF.pm=1;return _pm.apply(this,arguments);};const _na=needAction;needAction=function(){TUTF.na=1;return _na.apply(this,arguments);};const _sc=setCamMode;setCamMode=function(m){if(!(typeof BUILD!=='undefined'&&BUILD)&&m!==CAMV_MODE)TUTF.cam=1;return _sc.apply(this,arguments);};}
+function tutStart(){LIFE.tutDone=false;LIFE.tutStep=0;for(const k in TUTF)delete TUTF[k];tutRender();}
+function tutRender(){const d=$('tutC');if(!d)return;document.querySelectorAll('.tutHL').forEach(e=>e.classList.remove('tutHL'));
+  const show=!LIFE.tutDone&&ctrlOn()&&!CELL.on&&!CHOICE&&!CTRL.menu&&!(typeof BUILD!=='undefined'&&BUILD)&&!MG.on&&!(PAUSE&&PAUSE.dfp);if(!show){d.classList.remove('on');return;}
+  const i=LIFE.tutStep||0,S=TUT[i];if(!S){LIFE.tutDone=true;d.classList.remove('on');return;}const n=TUT.length-1;
+  d.innerHTML=`<div class="tt"><span>🎓 ${S.t}</span><small>${S.fin?'Terminé!':'Étape '+(i+1)+'/'+n}</small></div><div>${S.d}</div><div class="bar"><i style="width:${Math.round(i/n*100)}%"></i></div><div class="tb">${S.fin?'<button type="button" class="go" data-k="end">C\'est parti! 🎉</button>':'<button type="button" data-k="skip">Passer le tutoriel</button>'}</div>`;d.classList.add('on');
+  if(S.hl){const el=$(S.hl);if(el)el.classList.add('tutHL');}}
+function tutTick(){if(LIFE.tutDone||!$('tutC'))return;if(tReal<3)return;const i=LIFE.tutStep||0,S=TUT[i];
+  if(S&&!S.fin){if(i===0&&!TUTF.p0){TUTF.p0={x:Mc.pos.x,z:Mc.pos.z};TUTF.a0=Mc.area;}if(i===1&&TUTF.s!==1){TUTF.s=1;TUTF.pm=0;}if(i===3&&TUTF.s!==3){TUTF.s=3;TUTF.na=0;}if(i===4&&TUTF.s!==4){TUTF.s=4;TUTF.cam=0;}
+    let ok=false;try{ok=S.ok();}catch(e){}if(ok){LIFE.tutStep=i+1;try{SFX.ping&&SFX.ping();}catch(e){}try{fxPop('✅','#3ddc5a');}catch(e){}}}
+  const k=(LIFE.tutStep||0)+'|'+CELL.on+'|'+!!CHOICE+'|'+!!CTRL.menu+'|'+ctrlOn()+'|'+(typeof BUILD!=='undefined'&&!!BUILD)+'|'+(PAUSE&&PAUSE.dfp);if(k!==tutTick.k){tutTick.k=k;tutRender();}}
+setInterval(()=>{try{tutTick();}catch(e){}},400);
+/* bouton dans l'Aide */
+{const _hh=helpHTML;helpHTML=function(){return`<div class="cset" style="margin:0 0 8px"><button type="button" data-a="tutgo" style="width:100%">🎓 Revoir le tutoriel</button></div>`+_hh();};}
+$('cBody').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="tutgo"]');if(!t)return;e.stopPropagation();tutStart();try{cellClose();}catch(x){}toast('🎓 Tutoriel relancé',true);},true);
+HELP.splice(HELP.findIndex(h=>h[1]==='Voyage à Tokyo')+1,0,['🎁','Souvenirs de Tokyo',`<ul><li>À Tokyo, touche Marcel → <b>🎁 Acheter un souvenir</b> (dans les rues, à la boutique de souvenirs ou à l'aéroport).</li><li>Au choix : lanterne japonaise, maneki-neko, katana décoratif, bonsaï, poupée Daruma, paravent du mont Fuji.</li><li>Les souvenirs vont dans ta valise. De retour à la maison, ouvre <b>🛠️</b> : ils apparaissent dans le catalogue (« 🎁 Souvenir ×N ») et se placent gratuitement.</li><li>« 📦 Ranger » les remet dans ta réserve. Chaque souvenir a sa propre action (flatter le chat porte-bonheur, tailler le bonsaï…).</li></ul>`]);
+HELP.splice(HELP.findIndex(h=>h[1]==='Voisins et amis'),0,['💬','Jaser en personne',`<ul><li>Approche-toi de quelqu'un, touche Marcel ou la personne → <b>💬 Jaser avec…</b></li><li>Tu choisis le sujet à chaque échange (4 échanges max) : blague, hockey, potins, compliment, musique, bouffe, jeux vidéo, animaux, livres, plein air, Japon, se confier…</li><li>Ça marche mieux si le sujet correspond à la <b>personnalité</b> de la personne (ses traits sont affichés pour tes contacts ; pour un inconnu, tu les découvres en jasant).</li><li>Réussite : la personne rit, +Social et +amitié. Raté : petit malaise 😬. Répéter le même sujet marche moins bien.</li><li>3 sujets réussis ou plus = bonus de social à la fin.</li></ul>`]);
+
 resize();const LOADED=loadGame();crashCheck();chooseShot();shot={type:'piece',t:0,dur:9,seed:.6,cut:true,ctx:shotCtx()};if(LOADED)setTimeout(()=>toast('Partie reprise : '+fmtDay(),true),600);else setTimeout(()=>toast('Nouvelle partie : lundi 1er juin',true),600);
 enhanceWorld();$('chargement').hidden=true;requestAnimationFrame(tick);initCloud();
 })();
