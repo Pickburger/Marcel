@@ -278,7 +278,7 @@ body.plein{overflow:hidden}body.plein .scene{position:fixed;inset:0;z-index:40;w
    super(small,...a);if(ref){const self=this;Object.defineProperty(this,'needsUpdate',{configurable:true,set(v){if(v===true){const src=ref.deref();if(src&&self.image===small){try{shrink(src,small);}catch(e){}}self.version++;}}});}}}
  THREE.CanvasTexture=CT;})();</script>
 <script>
-var GAME_VER=182;
+var GAME_VER=183;
 (()=>{
 const $=id=>document.getElementById(id);
 const sceneEl=$('scene');
@@ -10966,6 +10966,68 @@ setInterval(()=>{try{tutTick();}catch(e){}},400);
 $('cBody').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="tutgo"]');if(!t)return;e.stopPropagation();tutStart();try{cellClose();}catch(x){}toast('🎓 Tutoriel relancé',true);},true);
 HELP.splice(HELP.findIndex(h=>h[1]==='Voyage à Tokyo')+1,0,['🎁','Souvenirs de Tokyo',`<ul><li>À Tokyo, touche Marcel → <b>🎁 Acheter un souvenir</b> (dans les rues, à la boutique de souvenirs ou à l'aéroport).</li><li>Au choix : lanterne japonaise, maneki-neko, katana décoratif, bonsaï, poupée Daruma, paravent du mont Fuji.</li><li>Les souvenirs vont dans ta valise. De retour à la maison, ouvre <b>🛠️</b> : ils apparaissent dans le catalogue (« 🎁 Souvenir ×N ») et se placent gratuitement.</li><li>« 📦 Ranger » les remet dans ta réserve. Chaque souvenir a sa propre action (flatter le chat porte-bonheur, tailler le bonsaï…).</li></ul>`]);
 HELP.splice(HELP.findIndex(h=>h[1]==='Voisins et amis'),0,['💬','Jaser en personne',`<ul><li>Approche-toi de quelqu'un, touche Marcel ou la personne → <b>💬 Jaser avec…</b></li><li>Tu choisis le sujet à chaque échange (4 échanges max) : blague, hockey, potins, compliment, musique, bouffe, jeux vidéo, animaux, livres, plein air, Japon, se confier…</li><li>Ça marche mieux si le sujet correspond à la <b>personnalité</b> de la personne (ses traits sont affichés pour tes contacts ; pour un inconnu, tu les découvres en jasant).</li><li>Réussite : la personne rit, +Social et +amitié. Raté : petit malaise 😬. Répéter le même sujet marche moins bien.</li><li>3 sujets réussis ou plus = bonus de social à la fin.</li></ul>`]);
+
+/* ===== v183 : collections de trouvailles (timbres, roches, coquillages, cartes perdues) ===== */
+const FSETS={
+ timbres:{n:'Timbres',e:'💌',m:'#e8d9b0',val:[3,15,80],bonus:150,areas:/^(town|tokyo|harajuku|akiba|ueno|aeroport)$/,items:[
+  ['Castor','🦫',0],['Feuille d\'érable','🍁',0],['Château Frontenac','🏰',0],['Huard','🦆',0],['Cabane à sucre','🍯',0],['Bonhomme Carnaval','⛄',0],['Fleuve Saint-Laurent','🌊',0],['Harfang des neiges','🦉',0],['Rocher Percé','🪨',0],['Hockey sur glace','🏒',0],
+  ['Mont Fuji','🗻',1,1],['Grue japonaise','🕊️',1,1],['Cerisiers en fleurs','🌸',1,1],['Expo 67','🎡',1],['Centenaire du Canada','🎂',1],['Reine Élisabeth (1953)','👑',1],['Concorde','✈️',1],
+  ['Bluenose (1929)','⛵',2],['Penny Black (1840)','⬛',2],['Timbre inversé (erreur!)','🙃',2]]},
+ roches:{n:'Roches et minéraux',e:'🪨',m:'#9a9a9a',val:[3,15,90],bonus:200,areas:/^(town|ski|cabane|parcnat|campagne|lac|plage)$/,items:[
+  ['Galet de rivière','🪨',0],['Granit rose','🩷',0],['Grès','🟫',0],['Ardoise','⬛',0],['Quartz blanc','🤍',0],['Calcaire','⬜',0],['Basalte','🌑',0],['Pierre ponce','☁️',0],['Schiste','🧱',0],['Mica','✨',0],
+  ['Améthyste','💜',1],['Agate','🟠',1],['Jaspe rouge','🔴',1],['Labradorite','🌌',1],['Pyrite (or des fous)','🟡',1],['Serpentine','🟢',1],
+  ['Fossile de trilobite','🦐',2],['Géode de cristal','💎',2],['Pépite d\'or','🥇',2],['Météorite','☄️',2]]},
+ coquillages:{n:'Coquillages',e:'🐚',m:'#f2c6b4',val:[3,18,100],bonus:200,areas:/^(plage|lac|odaiba)$/,items:[
+  ['Moule bleue','🔵',0],['Coque','🐚',0],['Bigorneau','🌀',0],['Palourde','⚪',0],['Pétoncle','🪭',0],['Buccin','🐌',0],['Patelle','🔺',0],['Mye','🥚',0],
+  ['Couteau de mer','🔪',1],['Dollar des sables','🪙',1],['Étoile de mer séchée','⭐',1],['Coquille Saint-Jacques','🎐',1],
+  ['Conque géante','📯',2],['Perle naturelle','🫧',2],['Bouteille à la mer','🍾',2]]}};
+const RARN=['Commun','Rare ★','Légendaire ★★'],RARC=['#5a6270','#2f6fd6','#c98a0a'];
+function FST(){LIFE.fcol=LIFE.fcol||{};for(const k in FSETS)LIFE.fcol[k]=LIFE.fcol[k]||{own:{},dup:{},done:false};return LIFE.fcol;}
+function fOwnN(k){return Object.keys(FST()[k].own).length;}
+const FIND={g:null,on:false,x:0,z:0,area:null,set:null,i:-1,card:0,t:0,next:0,par:null};
+function findMesh(kind){const g=new THREE.Group();const M=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.55,emissive:e||'#000',emissiveIntensity:e?.35:0});let o;
+  if(kind==='timbres'){o=new THREE.Mesh(new THREE.BoxGeometry(.22,.01,.16),M('#f5eedc','#6a5a30'));const s=new THREE.Mesh(new THREE.BoxGeometry(.07,.012,.08),M('#c8231c'));s.position.set(.06,.006,-.03);g.add(s);}
+  else if(kind==='roches'){o=new THREE.Mesh(new THREE.DodecahedronGeometry(.09,0),M('#8f8a84','#303030'));o.scale.set(1.2,.7,1);o.position.y=.05;}
+  else if(kind==='coquillages'){o=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8,0,PI*2,0,PI/2),M('#f4c7b3','#7a4a3a'));o.scale.set(1.2,.6,1);}
+  else{o=new THREE.Mesh(new THREE.BoxGeometry(.14,.01,.2),M('#ffffff','#3050a0'));const s=new THREE.Mesh(new THREE.BoxGeometry(.11,.012,.13),M('#1f5fbf'));s.position.y=.002;g.add(s);}
+  o.position.y=Math.max(o.position.y,.012);g.add(o);const sp=new THREE.Mesh(new THREE.OctahedronGeometry(.07,0),new THREE.MeshStandardMaterial({color:'#fff2a8',emissive:'#ffd23a',emissiveIntensity:.9,roughness:.3}));sp.position.y=.42;g.add(sp);g.userData.sp=sp;const ring=new THREE.Mesh(new THREE.RingGeometry(.22,.3,24),new THREE.MeshBasicMaterial({color:'#ffe066',transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-PI/2;ring.position.y=.02;g.add(ring);g.userData.ring=ring;g.scale.setScalar(1.6);return g;}
+function findClear(){if(FIND.g&&FIND.g.parent)FIND.g.parent.remove(FIND.g);FIND.g=null;FIND.on=false;}
+function findPick(){const k=FIND.set;try{const I=SFX._i;if(SFX.on&&I){I.tone(1320,.07,'triangle',.05);I.tone(1760,.12,'triangle',.05,.07);}}catch(e){}
+  if(FIND.card){const C=CARDST();const id=1+Math.floor(Math.random()*150);const nw=!C.own[id];if(nw)C.own[id]=1;else C.dup[id]=(C.dup[id]||0)+1;cnt('trouv');toast('🃏 Une carte de hockey perdue par terre : #'+id+(nw?' — nouvelle dans l\'album!':' (double)'),true);fxPop('🃏 #'+id,'#7fb0ff');say(Mc,nw?'Hé! Il me la manquait!':'Bah, je l\'ai déjà.',2);findClear();return;}
+  const S=FSETS[k],it=S.items[FIND.i],F_=FST()[k];const nw=!F_.own[FIND.i];if(nw)F_.own[FIND.i]=1;else F_.dup[FIND.i]=(F_.dup[FIND.i]||0)+1;cnt('trouv');if(it[2]===2)cnt('trouv_leg');
+  toast(S.e+' '+(nw?'Nouvelle trouvaille':'Double')+' : '+it[1]+' '+it[0]+' ('+RARN[it[2]]+') — '+fOwnN(k)+'/'+S.items.length,true);fxPop(it[1]+(it[2]?' '+'★'.repeat(it[2]):''),RARC[it[2]]);
+  say(Mc,it[2]===2?pick(['WOW! Ça, c\'est rare en titi!','Incroyable! Quelle trouvaille!']):nw?pick(['Oh! Un beau '+S.n.toLowerCase().replace(/s$/,'')+'!','Ça va dans ma collection!','Regarde-moi ça!']):'Je l\'ai déjà… mais je le garde!',2);
+  if(it[2]===2)try{fxConfetti();}catch(e){}
+  if(!F_.done&&fOwnN(k)===S.items.length){F_.done=true;addMoney(S.bonus,'Collection complète : '+S.n);try{fxConfetti();}catch(e){}setTimeout(()=>toast('🏆 Collection « '+S.n+' » complète! Bonus de '+S.bonus+' $',true),1800);}
+  findClear();}
+function findTick(){const a=Mc.area;
+  if(FIND.on){if(FIND.area!==a||gm-FIND.t>90){findClear();return;}const sp=FIND.g.userData.sp;sp.rotation.y=tReal*3;sp.position.y=.42+Math.sin(tReal*3)*.05;const rg=FIND.g.userData.ring;if(rg){const q=(tReal*1.2)%1;rg.scale.setScalar(.7+q*.9);rg.material.opacity=.75*(1-q);}
+    if(!Mc.inCar&&Math.hypot(Mc.pos.x-FIND.x,Mc.pos.z-FIND.z)<.9)findPick();return;}
+  if(Mc.inCar||trans||!Mc.mv||gm<FIND.next||a==='route')return;const sets=Object.keys(FSETS).filter(k=>FSETS[k].areas.test(a));const card=a==='town';if(!sets.length&&!card)return;
+  if(Math.random()>.012)return;FIND.next=gm+rnd(45,120);
+  const fw=[Math.sin(Mc.yaw),Math.cos(Mc.yaw)];let ok=null;for(let k=0;k<22;k++){let x,z;if(k<10){const d=3.5+Math.random()*4,s=(Math.random()-.5)*3;x=Mc.pos.x+fw[0]*d+fw[1]*s;z=Mc.pos.z+fw[1]*d-fw[0]*s;}else{const an=Math.random()*PI*2,d=3+Math.random()*5;x=Mc.pos.x+Math.sin(an)*d;z=Mc.pos.z+Math.cos(an)*d;}
+    try{if(ctrlBlocked(a,x,z,.3))continue;if(a==='town'&&typeof onRoadPt==='function'&&onRoadPt(x,z))continue;}catch(e){continue;}ok=[x,z];break;}if(!ok)return;
+  let set=null,i=-1,isCard=false;
+  if(card&&Math.random()<.22)isCard=true;else{set=a==='town'?(Math.random()<.75?'timbres':'roches'):pick(sets);const S=FSETS[set];const jp=TOKAREAS.has(a);const r=Math.random();const rar=r<.05?2:r<.28?1:0;
+    let L=S.items.map((x,j)=>[x,j]).filter(([x])=>x[2]===rar&&(set!=='timbres'||!x[3]||jp));if(!L.length)L=S.items.map((x,j)=>[x,j]).filter(([x])=>x[2]===0);const own=FST()[set].own;const nw=L.filter(([,j])=>!own[j]);i=(nw.length&&Math.random()<.6?pick(nw):pick(L))[1];}
+  let par=null,y=0;if(a==='town')par=town;else{const I=INT[a];if(!I||!I.g)return;par=I.g;try{y=I.gY?I.gY(ok[0],ok[1])||0:0;}catch(e){}}
+  const g=findMesh(isCard?'carte':set);g.position.set(ok[0],y,ok[1]);g.rotation.y=Math.random()*6;par.add(g);Object.assign(FIND,{g,on:true,x:ok[0],z:ok[1],area:a,set,i,card:isCard?1:0,t:gm});
+  if(!LIFE.findTip){LIFE.findTip=1;toast('✨ Quelque chose brille par terre! Marche dessus pour le ramasser.',true);}}
+setInterval(()=>{try{findTick();}catch(e){}},250);
+function fcolHTML(){const F_=FST();let h=`<div class="cinfo"><b>🔎 Trouvailles</b><br><span class="cmut">En marchant, cherche ce qui brille ✨ par terre et marche dessus. Timbres en ville et à Tokyo, roches dans la nature, coquillages à la plage et au lac, cartes de hockey perdues en ville.</span></div>`;
+  for(const k in FSETS){const S=FSETS[k],D=F_[k];const n=fOwnN(k),nd=Object.values(D.dup).reduce((s,v)=>s+v,0);const dv=Object.entries(D.dup).reduce((s,[j,v])=>s+v*S.val[S.items[j][2]],0);
+    h+=`<div class="cinfo" style="margin-bottom:6px"><b>${S.e} ${S.n}</b> <span class="cmut">${n}/${S.items.length}${D.done?' ✔ complète':' · bonus de '+S.bonus+' $ à la fin'}</span><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">`+
+     S.items.map((x,j)=>{const o=!!D.own[j];return`<button type="button" data-a="fci:${k}:${j}" aria-label="${o?escH(x[0]):'Inconnu'}" style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:9px;font-size:1.2rem;padding:0;background:${o?(x[2]===2?'#ffe9a8':x[2]===1?'#e3edff':'#f4f1ea'):'#f2f2f2'};border:1px solid ${x[2]?RARC[x[2]]:'#d8dbe2'};cursor:pointer">${o?x[1]:'<span style="color:#9aa0aa;font-weight:800;font-size:.95rem">?</span>'}</button>`;}).join('')+`</div>`+
+     (nd?`<button type="button" data-a="fcs:${k}" style="margin-top:6px;border:0;border-radius:9px;padding:6px 10px;background:#2e7d32;color:#fff;font-weight:700;font-size:.72rem">Vendre ${nd} double${nd>1?'s':''} · ${dv} $</button>`:'')+`</div>`;}
+  return h;}
+{const _ch=collHTML;collHTML=function(){return fcolHTML()+'<div class="ch2">🎰 Figurines des machines</div>'+_ch();};}
+$('cBody').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  if(a.startsWith('fci:')){e.stopPropagation();const[,k,j]=a.split(':');const S=FSETS[k],x=S.items[+j],D=FST()[k];if(D.own[j])toast(x[1]+' '+x[0]+' — '+RARN[x[2]]+(D.dup[j]?' · '+D.dup[j]+' double'+(D.dup[j]>1?'s':''):''),true);else toast('❔ Pas encore trouvé ('+RARN[x[2]]+(x[3]?', se trouve au Japon':'')+')',false);}
+  else if(a.startsWith('fcs:')){e.stopPropagation();const k=a.slice(4),S=FSETS[k],D=FST()[k];let v=0,n=0;for(const[j,c]of Object.entries(D.dup)){v+=c*S.val[S.items[j][2]];n+=c;}D.dup={};if(v){addMoney(v,'Vente de doubles : '+S.n);toast('💵 '+n+' double'+(n>1?'s':'')+' vendu'+(n>1?'s':'')+' pour '+v+' $',true);}try{cellRender();}catch(x){}}},true);
+TROPHIES.push(['trouv1','🔎','Œil de lynx','Trouver une première trouvaille par terre',()=>C_('trouv')>=1],['trouv_leg','🌟','Trésor!','Trouver un objet légendaire',()=>C_('trouv_leg')>=1],
+ ['fc_timbres','💌','Philatéliste','Compléter la collection de timbres',()=>!!(LIFE.fcol&&LIFE.fcol.timbres&&LIFE.fcol.timbres.done)],['fc_roches','🪨','Géologue amateur','Compléter la collection de roches',()=>!!(LIFE.fcol&&LIFE.fcol.roches&&LIFE.fcol.roches.done)],
+ ['fc_coq','🐚','Roi de la plage','Compléter la collection de coquillages',()=>!!(LIFE.fcol&&LIFE.fcol.coquillages&&LIFE.fcol.coquillages.done)]);
+HELP.splice(HELP.findIndex(h=>h[1]==='Événements imprévus'),0,['🔎','Collections et trouvailles',`<ul><li>En marchant, un objet qui <b>brille ✨</b> apparaît parfois par terre devant Marcel : marche dessus pour le ramasser.</li><li><b>💌 Timbres</b> (20) : en ville et à Tokyo (certains seulement au Japon).</li><li><b>🪨 Roches et minéraux</b> (20) : dans la nature (parc national, campagne, lac, plage, ski, cabane à sucre) et parfois en ville.</li><li><b>🐚 Coquillages</b> (15) : à la plage, au lac et à Odaiba.</li><li><b>🃏 Cartes de hockey perdues</b> : en ville, elles vont dans ton album.</li><li>Trois raretés : commun, rare ★ et légendaire ★★. Les doubles se vendent dans 📱 → Loisirs → Collections.</li><li>Une collection complète donne un bonus en argent et un trophée.</li></ul>`]);
 
 resize();const LOADED=loadGame();crashCheck();chooseShot();shot={type:'piece',t:0,dur:9,seed:.6,cut:true,ctx:shotCtx()};if(LOADED)setTimeout(()=>toast('Partie reprise : '+fmtDay(),true),600);else setTimeout(()=>toast('Nouvelle partie : lundi 1er juin',true),600);
 enhanceWorld();$('chargement').hidden=true;requestAnimationFrame(tick);initCloud();
